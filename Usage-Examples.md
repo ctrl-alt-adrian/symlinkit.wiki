@@ -18,7 +18,7 @@ This page provides comprehensive examples of how to use symlinkit effectively ac
 
 ### Simple Symlink Creation
 ```bash
-# Create a single symlink (overwrite mode)
+# Create a single symlink (overwrite mode) - operation flag required
 symlinkit -o ~/dotfiles/.zshrc ~/.zshrc
 
 # Create symlinks for directory contents (merge mode)
@@ -28,15 +28,29 @@ symlinkit -m ~/dotfiles/scripts ~/bin
 symlinkit --dry-run -o ~/dotfiles/nvim ~/.config/nvim
 ```
 
+### Symlink Deletion
+```bash
+# Delete a symlink safely
+symlinkit -d ~/.config/nvim
+
+# Preview deletion first (dry-run)
+symlinkit --dry-run -d ~/.local/bin/old-script
+
+# Delete with path verification
+symlinkit -d /usr/local/bin/deprecated-tool
+# → Shows: "Deleted: /usr/local/bin/deprecated-tool → /opt/tools/old-version"
+```
+
 ### Interactive Mode
 ```bash
-# Let symlinkit guide you through selection
+# Interactive selection with explicit operation (required)
 symlinkit -o
 # → You'll be prompted to select source and destination
 
-# Interactive with mode selection
+# Running without operation shows helpful error
 symlinkit
-# → Select source, destination, then choose overwrite/merge/cancel
+# → Error: "No operation specified. Use -o (overwrite), -m (merge), or -d (delete)."
+# → Lists all available operations and commands
 ```
 
 ---
@@ -131,6 +145,24 @@ symlinkit -m ~/configs/systemd /etc/systemd/system
 
 # Preview system changes (recommended)
 symlinkit --dry-run -m ~/configs/services /etc/systemd/system
+```
+
+### Symlink Cleanup
+```bash
+# Remove deprecated symlinks
+symlinkit -d /usr/local/bin/old-version
+symlinkit -d /opt/legacy-tool
+
+# Preview deletion before executing
+symlinkit --dry-run -d /etc/deprecated-config
+
+# Batch cleanup script
+for link in /usr/local/bin/deprecated-*; do
+  if [[ -L "$link" ]]; then
+    echo "Removing: $link"
+    symlinkit -d "$link"
+  fi
+done
 ```
 
 ### Maintenance Scripts

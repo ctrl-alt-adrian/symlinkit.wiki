@@ -1,0 +1,424 @@
+# Symlink Modes
+
+symlinkit supports three operation modes: **Overwrite**, **Merge**, and **Delete**. Understanding when to use each mode is key to effective symlink management.
+
+---
+
+## Overwrite Mode (`-o`)
+
+Replace a target file or directory with a single symlink.
+
+### How It Works
+
+```
+Before:              After:
+~/.vimrc (file)  →  ~/.vimrc (symlink → ~/dotfiles/.vimrc)
+```
+
+### Syntax
+
+```bash
+symlinkit -o SOURCE DESTINATION
+```
+
+### Behavior
+
+1. Removes the target if it exists
+2. Creates a symlink pointing to source
+3. Target becomes: `DESTINATION/basename(SOURCE) → SOURCE`
+
+### When to Use
+
+- **Single files**: Config files like `.vimrc`, `.zshrc`
+- **Whole directories**: Replace entire directory with symlink
+- **Clean replacement**: You want exact 1:1 mapping
+
+### Examples
+
+#### Single File
+
+```bash
+# Before: ~/.vimrc is a regular file
+# After: ~/.vimrc is a symlink to ~/dotfiles/.vimrc
+symlinkit -o ~/dotfiles/.vimrc ~/.vimrc
+```
+
+#### Whole Directory
+
+```bash
+# Before: ~/.config/nvim is a directory
+# After: ~/.config/nvim is a symlink to ~/dotfiles/nvim
+symlinkit -o ~/dotfiles/nvim ~/.config
+```
+
+Result:
+```
+~/.config/nvim → ~/dotfiles/nvim
+```
+
+### Conflict Handling
+
+If target exists and no mode was specified:
+```
+⚠️  /home/user/.vimrc exists.
+[o]verwrite / [m]erge / [c]ancel >
+```
+
+---
+
+## Merge Mode (`-m`)
+
+Recursively symlink directory contents into destination.
+
+### How It Works
+
+```
+Before:
+~/bin/ (directory)
+  script1.sh
+  script2.sh
+
+After:
+~/bin/scripts/ (directory)
+  script1.sh → ~/dotfiles/scripts/script1.sh
+  script2.sh → ~/dotfiles/scripts/script2.sh
+```
+
+### Syntax
+
+```bash
+symlinkit -m SOURCE DESTINATION
+```
+
+### Behavior
+
+1. Creates destination directory if needed
+2. Walks through source directory recursively
+3. Creates symlinks for each file
+4. Preserves directory structure
+5. Prompts on conflicts (unless dry-run)
+
+### When to Use
+
+- **Dotfiles management**: Keep originals, link individual files
+- **Partial directory**: Only symlink some files, keep others local
+- **Flexible updates**: Add/remove links without affecting directory
+
+### Examples
+
+#### Basic Merge
+
+```bash
+symlinkit -m ~/dotfiles/scripts ~/bin
+```
+
+Result:
+```
+~/bin/
+  scripts/                    (directory)
+    backup.sh → ~/dotfiles/scripts/backup.sh
+    deploy.sh → ~/dotfiles/scripts/deploy.sh
+```
+
+#### Config Directory Merge
+
+```bash
+symlinkit -m ~/dotfiles/config ~/.config
+```
+
+Result:
+```
+~/.config/
+  config/                     (directory)
+    settings.json → ~/dotfiles/config/settings.json
+    keys.yaml → ~/dotfiles/config/keys.yaml
+```
+
+### Conflict Handling
+
+If file exists during merge:
+```
+⚠️  Conflict: /home/user/bin/scripts/deploy.sh exists.
+[s]kip / [o]verwrite / [a]ll overwrite / [c]ancel >
+```
+
+Options:
+- **[s]kip** - Leave existing file, don't create symlink
+- **[o]verwrite** - Replace this file with symlink
+- **[a]ll** - Replace all conflicts with symlinks
+- **[c]ancel** - Abort operation
+
+---
+
+## Delete Mode (`-d`)
+
+Remove a symlink safely.
+
+### How It Works
+
+```
+Before:              After:
+~/.vimrc (symlink)  →  (removed)
+```
+
+### Syntax
+
+```bash
+symlinkit -d TARGET
+```
+
+### Behavior
+
+1. Validates target is a symlink
+2. Shows what it points to
+3. Removes the symlink (not the target)
+4. Target file remains untouched
+
+### When to Use
+
+- **Cleanup**: Remove deprecated symlinks
+- **Reorganization**: Change symlink structure
+- **Testing**: Quick removal during experimentation
+
+### Examples
+
+#### Delete Single Symlink
+
+```bash
+symlinkit -d ~/.vimrc
+```
+
+Output:
+```
+❌ Deleted: /home/user/.vimrc → /home/user/dotfiles/.vimrc
+```
+
+#### Delete with Dry Run
+
+```bash
+symlinkit --dry-run -d ~/.config/old-config
+```
+
+Output:
+```
+❌ Would delete: /home/user/.config/old-config → /home/user/dotfiles/old
+```
+
+### Safety Features
+
+- **Validation**: Only deletes if target is a symlink
+- **Feedback**: Shows what symlink pointed to
+- **Dry run**: Preview deletion before applying
+
+### Error Cases
+
+```bash
+# Try to delete regular file
+$ symlinkit -d ~/regular-file.txt
+❌ /home/user/regular-file.txt is not a symlink
+
+# Try to delete non-existent path
+$ symlinkit -d ~/nonexistent
+❌ No target selected.
+```
+
+---
+
+## Mode Comparison
+
+| Feature | Overwrite (`-o`) | Merge (`-m`) | Delete (`-d`) |
+|---------|------------------|--------------|---------------|
+| **Target type** | File or directory | Directory contents | Symlink only |
+| **Result** | Single symlink | Multiple symlinks | Removal |
+| **Structure** | Flat (one link) | Recursive | N/A |
+| **Conflicts** | Prompt or replace | Prompt per file | N/A |
+| **Use case** | Whole replacement | Granular control | Cleanup |
+
+---
+
+## Decision Guide
+
+### Use Overwrite (`-o`) When:
+
+- ✅ Replacing a single config file
+- ✅ Symlinking an entire directory as one unit
+- ✅ You want `dest/name → source/name`
+- ✅ Simple, direct mapping
+
+### Use Merge (`-m`) When:
+
+- ✅ Symlinking directory contents individually
+- ✅ You want flexibility to add local files alongside symlinks
+- ✅ Managing complex dotfiles setups
+- ✅ You want `dest/contents/* → source/contents/*`
+
+### Use Delete (`-d`) When:
+
+- ✅ Removing existing symlinks
+- ✅ Cleaning up old configurations
+- ✅ Reorganizing symlink structure
+- ✅ Testing and experimentation
+
+---
+
+## Common Patterns
+
+### Pattern 1: Single Config Files
+
+```bash
+# Individual files - use overwrite
+symlinkit -o ~/dotfiles/.zshrc ~/.zshrc
+symlinkit -o ~/dotfiles/.vimrc ~/.vimrc
+symlinkit -o ~/dotfiles/.tmux.conf ~/.tmux.conf
+```
+
+### Pattern 2: Entire Config Directory
+
+```bash
+# Whole directory - use overwrite
+symlinkit -o ~/dotfiles/nvim ~/.config
+# Result: ~/.config/nvim → ~/dotfiles/nvim
+```
+
+### Pattern 3: Granular Dotfiles
+
+```bash
+# Individual files within directory - use merge
+symlinkit -m ~/dotfiles/config ~/.config
+# Result: ~/.config/config/* → ~/dotfiles/config/*
+```
+
+### Pattern 4: Scripts Directory
+
+```bash
+# Scripts - use merge to preserve directory
+symlinkit -m ~/dotfiles/scripts ~/bin
+# Result: ~/bin/scripts/* → ~/dotfiles/scripts/*
+```
+
+### Pattern 5: Cleanup
+
+```bash
+# Find and remove old symlinks
+symlinkit --broken ~/.config
+symlinkit -d ~/.config/old-plugin
+symlinkit -d ~/.config/deprecated
+```
+
+---
+
+## Dry Run Modes
+
+Test any operation safely:
+
+### Preview Overwrite
+
+```bash
+symlinkit --dry-run -o ~/dotfiles/nvim ~/.config
+```
+
+### Preview Merge
+
+```bash
+# Skip conflicts
+symlinkit --dry-run -m ~/dotfiles/config ~/.config
+
+# Show overwrite behavior
+symlinkit --dry-run-overwrite -m ~/dotfiles/config ~/.config
+```
+
+### Preview Delete
+
+```bash
+symlinkit --dry-run -d ~/.config/old-symlink
+```
+
+---
+
+## Advanced: Combining with Other Flags
+
+### Overwrite with Tree View
+
+```bash
+symlinkit -o ~/dotfiles/nvim ~/.config --tree
+```
+
+### Merge with Dry Run and Tree
+
+```bash
+symlinkit --dry-run -m ~/dotfiles/config ~/.config --tree
+```
+
+### Delete Multiple (Script)
+
+```bash
+#!/bin/bash
+for link in ~/.config/deprecated-*; do
+  [[ -L "$link" ]] && symlinkit -d "$link"
+done
+```
+
+---
+
+## Troubleshooting
+
+### Wrong Mode Used
+
+**Problem**: Used `-o` when you meant `-m`
+
+```bash
+# Wrong: Creates single symlink
+symlinkit -o ~/dotfiles/scripts ~/bin
+# Result: ~/bin/scripts → ~/dotfiles/scripts
+
+# Correct: Links individual scripts
+symlinkit -m ~/dotfiles/scripts ~/bin
+# Result: ~/bin/scripts/* → ~/dotfiles/scripts/*
+```
+
+**Solution**: Delete and redo with correct mode
+
+```bash
+symlinkit -d ~/bin/scripts
+symlinkit -m ~/dotfiles/scripts ~/bin
+```
+
+### Can't Delete Regular File
+
+**Problem**: Trying to delete non-symlink
+
+```bash
+$ symlinkit -d ~/regular-file
+❌ /home/user/regular-file is not a symlink
+```
+
+**Solution**: Use `rm` for regular files, `symlinkit -d` only for symlinks
+
+### Merge Conflicts
+
+**Problem**: Merge mode prompts for every conflict
+
+**Solution**: Use dry run to preview, then decide on approach
+
+```bash
+# See what conflicts exist
+symlinkit --dry-run -m ~/dotfiles/config ~/.config
+
+# Either: Skip conflicts manually
+symlinkit -m ~/dotfiles/config ~/.config
+
+# Or: Overwrite all
+# (Choose [a]ll when first prompted)
+```
+
+---
+
+## Next Steps
+
+- [[Quick Start]] - Try these modes hands-on
+- [[Usage Examples]] - Real-world scenarios
+- [[Advanced Features]] - Depth control, sorting, JSON output
+
+---
+
+**Remember**: Operation flags (`-o`, `-m`, `-d`) are required. Running `symlinkit` without one shows a helpful error with all available options.

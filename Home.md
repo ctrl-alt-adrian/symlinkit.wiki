@@ -13,9 +13,9 @@ Welcome to the **symlinkit** wiki! This is your comprehensive guide to using, un
 **symlinkit** is a command-line tool designed to make working with symbolic links effortless and intuitive. It provides:
 
 - **🧠 Intelligent Interactive Selection** - Auto-detects fzf availability, falls back gracefully to manual prompts
-- **🔀 Flexible Modes** - Overwrite and merge modes for different symlinking strategies
+- **🔀 Flexible Modes** - Overwrite, merge, and delete modes for different symlinking strategies
 - **🔍 Comprehensive Inspection** - List, find broken links, count, and visualize with tree views
-- **🛡️ Safety First** - Dry-run modes to preview changes before applying
+- **🛡️ Safety First** - Dry-run modes and explicit operation requirements prevent accidents
 - **🌍 Cross-Platform** - Works seamlessly on Linux, macOS, and WSL
 
 Originally designed for dotfiles management, symlinkit excels at any scenario requiring organized symbolic link management.
@@ -56,19 +56,20 @@ symlinkit --fzf --broken ~/dotfiles
 symlinkit --no-fzf --list
 ```
 
-### 🔧 Flexible Symlink Creation
+### 🔧 Flexible Symlink Operations
 ```bash
-# Interactive selection (with fzf or manual prompts)
-symlinkit -o
-
-# Direct specification
+# Create symlink (overwrite mode) - operation flag required
 symlinkit -o ~/dotfiles/config ~/.config
 
 # Merge directory contents
 symlinkit -m ~/dotfiles/scripts ~/bin
 
+# Delete a symlink safely
+symlinkit -d ~/.config/nvim
+
 # Safe preview first
 symlinkit --dry-run -m ~/dotfiles/nvim ~/.config
+symlinkit --dry-run -d ~/.local/bin/old-link
 ```
 
 ### 🔍 Comprehensive Inspection
@@ -172,4 +173,4 @@ symlinkit is released under the [MIT License](https://github.com/ctrl-alt-adrian
 
 ---
 
-*This wiki is actively maintained. Last updated: September 2025 for symlinkit v1.5.0*
+*This wiki is actively maintained. Last updated: September 2025 for symlinkit v1.6.0*
