@@ -9,12 +9,26 @@ Get up and running with symlinkit in 5 minutes.
 
 ## Your First Symlink
 
-### Basic Overwrite Mode
+### Basic Create Mode
 
-Create a simple symlink by replacing a target with a link to your source:
+Create a new symlink safely without overwriting existing files:
 
 ```bash
 # Create a symlink: ~/.vimrc → ~/dotfiles/.vimrc
+symlinkit -c ~/dotfiles/.vimrc ~/.vimrc
+```
+
+**What happened?**
+- If `~/.vimrc` already exists, the operation fails with a helpful error
+- If the path is free, a new symlink is created pointing to `~/dotfiles/.vimrc`
+- This is the safest way to create your first symlinks
+
+### Basic Overwrite Mode
+
+Replace an existing target with a symlink to your source:
+
+```bash
+# Replace existing file with symlink: ~/.vimrc → ~/dotfiles/.vimrc
 symlinkit -o ~/dotfiles/.vimrc ~/.vimrc
 ```
 
@@ -36,6 +50,20 @@ symlinkit -m ~/dotfiles/scripts ~/bin
 - Directory structure is preserved
 - Existing files prompt for action (skip/overwrite/all)
 
+### Basic Delete Mode
+
+Remove a symlink safely:
+
+```bash
+# Delete an existing symlink
+symlinkit -d ~/.vimrc
+```
+
+**What happened?**
+- The symlink `~/.vimrc` is removed
+- The original file (`~/dotfiles/.vimrc`) remains untouched
+- Only works on symlinks (fails if target is a regular file)
+
 ---
 
 ## Safe Exploration with Dry Run
@@ -43,7 +71,10 @@ symlinkit -m ~/dotfiles/scripts ~/bin
 Always preview changes before applying them:
 
 ```bash
-# Preview what would happen
+# Preview create operation
+symlinkit --dry-run -c ~/dotfiles/.zshrc ~/.zshrc
+
+# Preview overwrite operation
 symlinkit --dry-run -o ~/dotfiles/.zshrc ~/.zshrc
 
 # Preview merge operation
@@ -76,6 +107,11 @@ symlinkit -m ~/dotfiles/config ~/.config
 Link a specific configuration file:
 
 ```bash
+# First time setup (safe)
+symlinkit -c ~/dotfiles/.zshrc ~/.zshrc
+symlinkit -c ~/dotfiles/.vimrc ~/.vimrc
+
+# Replace existing files
 symlinkit -o ~/dotfiles/.zshrc ~/.zshrc
 symlinkit -o ~/dotfiles/.vimrc ~/.vimrc
 ```
@@ -134,6 +170,7 @@ For each broken link, you can:
 ## Essential Flags
 
 ### Operation Flags (Required for Creation/Deletion)
+- `-c` - Create mode (safely create new symlink)
 - `-o` - Overwrite mode (replace target with symlink)
 - `-m` - Merge mode (recursively link contents)
 - `-d` - Delete mode (remove a symlink)
@@ -152,7 +189,10 @@ For each broken link, you can:
 ## Quick Examples
 
 ```bash
-# Create a single symlink
+# Create a new symlink safely
+symlinkit -c ~/source/file ~/.file
+
+# Replace with a symlink
 symlinkit -o ~/source/file ~/.file
 
 # Preview merge before applying
@@ -192,11 +232,16 @@ Now that you know the basics:
 symlinkit ~/source ~/dest
 # ❌ No operation specified
 
-# CORRECT: Specify -o or -m
-symlinkit -o ~/source ~/dest
+# CORRECT: Specify -c, -o, or -m
+symlinkit -c ~/source ~/dest  # Safe first-time creation
+symlinkit -o ~/source ~/dest  # Replace existing target
 ```
 
 ### Wrong Mode Selection
+
+**Use `-c` when:**
+- Creating symlinks for the first time
+- You want to ensure nothing gets overwritten
 
 **Use `-o` when:**
 - Replacing a single file/directory
