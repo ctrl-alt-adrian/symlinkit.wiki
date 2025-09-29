@@ -16,6 +16,39 @@ symlinkit [FLAGS] [SOURCE] [DESTINATION]
 
 **Required** for creation and deletion operations.
 
+### `-c` (Create Mode)
+
+Create a new symlink safely (fails if target exists).
+
+**Syntax:**
+```bash
+symlinkit -c SOURCE DESTINATION
+```
+
+**Behavior:**
+- Checks if target already exists
+- Fails with helpful error if target exists
+- Creates symlink only if path is free
+- Suggests `-o` or `-m` for existing targets
+
+**Example:**
+```bash
+symlinkit -c ~/dotfiles/.vimrc ~/.vimrc
+# Result: ~/.vimrc → ~/dotfiles/.vimrc
+```
+
+**Error case:**
+```bash
+symlinkit -c ~/dotfiles/.vimrc ~/.vimrc
+# If ~/.vimrc exists:
+# ❌ Target already exists: /home/user/.vimrc
+#    Use -o to overwrite or -m to merge into existing target
+```
+
+**See:** [[Symlink Modes#Create Mode]]
+
+---
+
 ### `-o` (Overwrite Mode)
 
 Replace target with a single symlink.
@@ -461,7 +494,7 @@ symlinkit -v
 
 **Output:**
 ```
-symlinkit 1.6.0 (Linux+WSL)
+symlinkit 1.7.0 (Linux+WSL)
 ```
 
 ---
@@ -611,6 +644,7 @@ Standard behavior, all features available.
 ## Flag Categories
 
 ### Required for Operations
+- `-c` (create)
 - `-o` (overwrite)
 - `-m` (merge)
 - `-d` (delete)
@@ -645,6 +679,7 @@ Standard behavior, all features available.
 
 ### Safe Preview
 ```bash
+symlinkit --dry-run -c SOURCE DEST
 symlinkit --dry-run -o SOURCE DEST
 symlinkit --dry-run -m SOURCE DEST
 ```
@@ -678,13 +713,16 @@ symlinkit --depth 10 --sort target --list DIR
 
 **Cause:** No operation flag provided
 
-**Solution:** Add `-o`, `-m`, or `-d`
+**Solution:** Add `-c`, `-o`, `-m`, or `-d`
 
 ```bash
 # Wrong
 symlinkit source dest
 
-# Correct
+# Correct (create safely)
+symlinkit -c source dest
+
+# Correct (overwrite existing)
 symlinkit -o source dest
 ```
 
@@ -717,6 +755,7 @@ ls -la TARGET  # Check if it's a symlink
 
 | Flag | Args | Description | Requires Operation |
 |------|------|-------------|--------------------|
+| `-c` | src dest | Create mode (safe) | - |
 | `-o` | src dest | Overwrite mode | - |
 | `-m` | src dest | Merge mode | - |
 | `-d` | target | Delete mode | - |

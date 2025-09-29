@@ -1,6 +1,102 @@
 # Symlink Modes
 
-symlinkit supports three operation modes: **Overwrite**, **Merge**, and **Delete**. Understanding when to use each mode is key to effective symlink management.
+symlinkit supports four operation modes: **Create**, **Overwrite**, **Merge**, and **Delete**. Understanding when to use each mode is key to effective symlink management.
+
+---
+
+## Create Mode (`-c`)
+
+Create a new symlink safely without overwriting existing files.
+
+### How It Works
+
+```
+Before:              After:
+(nothing exists)  →  ~/.vimrc (symlink → ~/dotfiles/.vimrc)
+```
+
+### Syntax
+
+```bash
+symlinkit -c SOURCE DESTINATION
+```
+
+### Behavior
+
+1. Checks if target already exists
+2. Fails with helpful error if target exists
+3. Creates symlink only if path is free
+4. Suggests `-o` or `-m` for existing targets
+
+### When to Use
+
+- **Initial setup**: First-time symlink creation
+- **Safe operations**: When you need to ensure nothing gets overwritten
+- **Validation**: Scripts that should fail on conflicts
+- **Prevention**: Avoid accidental overwrites
+
+### Examples
+
+#### Create New Config
+
+```bash
+# First time setup - safe creation
+symlinkit -c ~/dotfiles/.vimrc ~/.vimrc
+```
+
+Output:
+```
+✅ Successfully created symlink: /home/user/.vimrc → /home/user/dotfiles/.vimrc
+```
+
+#### Dry Run Preview
+
+```bash
+symlinkit --dry-run -c ~/dotfiles/nvim ~/.config
+```
+
+Output:
+```
+✅ Would create symlink: /home/user/.config/nvim → /home/user/dotfiles/nvim
+```
+
+### Error Handling
+
+If target already exists:
+
+```bash
+$ symlinkit -c ~/dotfiles/.vimrc ~/.vimrc
+❌ Target already exists: /home/user/.vimrc
+   Use -o to overwrite or -m to merge into existing target
+```
+
+### Safety Features
+
+- **No overwriting**: Never replaces existing files
+- **Clear errors**: Tells you exactly what's blocking creation
+- **Helpful guidance**: Suggests correct flag for your situation
+- **Dry run support**: Preview without risk
+
+### Use Cases
+
+#### Script Automation
+
+```bash
+#!/bin/bash
+# Safe setup script that fails on conflicts
+symlinkit -c ~/dotfiles/.zshrc ~/.zshrc || exit 1
+symlinkit -c ~/dotfiles/.vimrc ~/.vimrc || exit 1
+echo "All symlinks created successfully"
+```
+
+#### Conditional Creation
+
+```bash
+# Only create if doesn't exist
+if ! [ -e ~/.vimrc ]; then
+  symlinkit -c ~/dotfiles/.vimrc ~/.vimrc
+fi
+```
 
 ---
 
@@ -226,17 +322,26 @@ $ symlinkit -d ~/nonexistent
 
 ## Mode Comparison
 
-| Feature | Overwrite (`-o`) | Merge (`-m`) | Delete (`-d`) |
-|---------|------------------|--------------|---------------|
-| **Target type** | File or directory | Directory contents | Symlink only |
-| **Result** | Single symlink | Multiple symlinks | Removal |
-| **Structure** | Flat (one link) | Recursive | N/A |
-| **Conflicts** | Prompt or replace | Prompt per file | N/A |
-| **Use case** | Whole replacement | Granular control | Cleanup |
+| Feature | Create (`-c`) | Overwrite (`-o`) | Merge (`-m`) | Delete (`-d`) |
+|---------|---------------|------------------|--------------|---------------|
+| **Target type** | File or directory | File or directory | Directory contents | Symlink only |
+| **Result** | Single symlink | Single symlink | Multiple symlinks | Removal |
+| **Structure** | Flat (one link) | Flat (one link) | Recursive | N/A |
+| **Conflicts** | Fails with error | Prompt or replace | Prompt per file | N/A |
+| **Use case** | Safe first-time setup | Whole replacement | Granular control | Cleanup |
+| **Safety** | Maximum (fails if exists) | Medium (prompts) | Medium (per-file prompts) | High (validates) |
 
 ---
 
 ## Decision Guide
+
+### Use Create (`-c`) When:
+
+- ✅ Setting up symlinks for the first time
+- ✅ You want to ensure nothing gets overwritten accidentally
+- ✅ Writing scripts that should fail on conflicts
+- ✅ Validating paths are free before linking
+- ✅ Maximum safety is required
 
 ### Use Overwrite (`-o`) When:
 
@@ -263,16 +368,25 @@ $ symlinkit -d ~/nonexistent
 
 ## Common Patterns
 
-### Pattern 1: Single Config Files
+### Pattern 1: Safe Initial Setup
 
 ```bash
-# Individual files - use overwrite
+# First-time setup - use create mode for safety
+symlinkit -c ~/dotfiles/.zshrc ~/.zshrc
+symlinkit -c ~/dotfiles/.vimrc ~/.vimrc
+symlinkit -c ~/dotfiles/.tmux.conf ~/.tmux.conf
+```
+
+### Pattern 2: Single Config Files (Replacement)
+
+```bash
+# Replace existing files - use overwrite
 symlinkit -o ~/dotfiles/.zshrc ~/.zshrc
 symlinkit -o ~/dotfiles/.vimrc ~/.vimrc
 symlinkit -o ~/dotfiles/.tmux.conf ~/.tmux.conf
 ```
 
-### Pattern 2: Entire Config Directory
+### Pattern 3: Entire Config Directory
 
 ```bash
 # Whole directory - use overwrite
@@ -280,7 +394,7 @@ symlinkit -o ~/dotfiles/nvim ~/.config
 # Result: ~/.config/nvim → ~/dotfiles/nvim
 ```
 
-### Pattern 3: Granular Dotfiles
+### Pattern 4: Granular Dotfiles
 
 ```bash
 # Individual files within directory - use merge
@@ -288,7 +402,7 @@ symlinkit -m ~/dotfiles/config ~/.config
 # Result: ~/.config/config/* → ~/dotfiles/config/*
 ```
 
-### Pattern 4: Scripts Directory
+### Pattern 5: Scripts Directory
 
 ```bash
 # Scripts - use merge to preserve directory
@@ -296,7 +410,7 @@ symlinkit -m ~/dotfiles/scripts ~/bin
 # Result: ~/bin/scripts/* → ~/dotfiles/scripts/*
 ```
 
-### Pattern 5: Cleanup
+### Pattern 6: Cleanup
 
 ```bash
 # Find and remove old symlinks
@@ -421,4 +535,4 @@ symlinkit -m ~/dotfiles/config ~/.config
 
 ---
 
-**Remember**: Operation flags (`-o`, `-m`, `-d`) are required. Running `symlinkit` without one shows a helpful error with all available options.
+**Remember**: Operation flags (`-c`, `-o`, `-m`, `-d`) are required. Running `symlinkit` without one shows a helpful error with all available options.
