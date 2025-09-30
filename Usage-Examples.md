@@ -264,7 +264,11 @@ symlinkit --broken ~
 
 # Interactive repair
 symlinkit --fix-broken ~
-# → For each broken link: [d]elete / [u]pdate / [s]kip
+# → For each broken link: [d]elete / [a]ll delete / [u]pdate / [s]kip
+
+# Preview repairs with dry-run
+symlinkit --dry-run --fix-broken ~
+# → Shows what would be deleted/updated without making changes
 
 # Audit all dotfile symlinks
 symlinkit --json --list ~ > dotfiles-audit.json

@@ -102,7 +102,7 @@ For each broken link, you're prompted:
 
 ```
 /home/user/.config/old-plugin → /home/user/plugins/removed
-[d]elete / [u]pdate / [s]kip >
+[d]elete / [a]ll delete / [u]pdate / [s]kip >
 ```
 
 #### Options
@@ -110,6 +110,12 @@ For each broken link, you're prompted:
 **[d]elete** - Remove the broken symlink
 ```
 ❌ Deleted: /home/user/.config/old-plugin
+```
+
+**[a]ll delete** - Delete this and all remaining broken symlinks
+```
+❌ Deleted (all): /home/user/.config/old-plugin
+❌ Deleted (all): /home/user/.config/another-broken-link
 ```
 
 **[u]pdate** - Point to new target

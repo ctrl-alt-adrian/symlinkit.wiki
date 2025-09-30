@@ -4,7 +4,17 @@ This guide covers installing symlinkit on Linux, macOS, and WSL.
 
 ## Quick Install
 
-### Local Installation (Recommended)
+### Automated Install Script (Recommended)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ctrl-alt-adrian/symlinkit/main/install.sh | bash
+```
+
+### Manual Installation
+
+Optionally, you can clone the repository and install manually.
+
+**Local Installation:**
 
 Install symlinkit to your local `~/bin` directory:
 
@@ -28,7 +38,7 @@ echo 'export PATH="$HOME/bin:$PATH"' >> ~/.zshrc
 source ~/.zshrc
 ```
 
-### System-Wide Installation
+**System-Wide Installation:**
 
 Install for all users:
 
