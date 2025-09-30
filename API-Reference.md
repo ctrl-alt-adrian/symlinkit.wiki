@@ -123,6 +123,126 @@ symlinkit -d ~/.vimrc
 
 ---
 
+### `-r` / `--recursive` (Recursive Flag)
+
+Combine with operation flags for recursive operations.
+
+**Syntax:**
+```bash
+symlinkit -r [OPERATION] SOURCE DESTINATION
+symlinkit -[c|o|d]r SOURCE DESTINATION  # Flag chaining
+```
+
+**Can combine with:**
+- `-c` → Create recursive (equivalent to `-m` merge mode)
+- `-o` → Overwrite recursive with interactive prompts
+- `-d` → Delete recursive (interactively delete all symlinks in directory)
+
+**Example:**
+```bash
+# Traditional merge mode
+symlinkit -m ~/dotfiles/config ~/.config
+
+# Equivalent using recursive flag
+symlinkit -c -r ~/dotfiles/config ~/.config
+symlinkit -cr ~/dotfiles/config ~/.config  # Flag chaining
+
+# Overwrite recursive
+symlinkit -or ~/dotfiles/scripts ~/bin
+
+# Delete recursive
+symlinkit -dr ~/.config
+```
+
+**See:** [[Symlink Modes#Recursive Operations]]
+
+---
+
+## Flag Chaining Shortcuts
+
+Combine operation flags with recursive mode using intuitive shortcuts.
+
+### `-cr` / `-rc` (Create Recursive)
+
+Equivalent to merge mode (`-m`).
+
+**Syntax:**
+```bash
+symlinkit -cr SOURCE DESTINATION
+symlinkit -rc SOURCE DESTINATION  # Both orders work
+```
+
+**Behavior:**
+- Links directory contents recursively
+- Prompts on conflicts: `[s]kip / [o]verwrite / [a]ll overwrite / [c]ancel`
+- Identical to `symlinkit -m SOURCE DESTINATION`
+
+**Example:**
+```bash
+symlinkit -cr ~/dotfiles/config ~/.config
+```
+
+---
+
+### `-or` / `-ro` (Overwrite Recursive)
+
+Recursively create symlinks with interactive conflict handling.
+
+**Syntax:**
+```bash
+symlinkit -or SOURCE DESTINATION
+symlinkit -ro SOURCE DESTINATION  # Both orders work
+```
+
+**Behavior:**
+- Creates symlinks recursively
+- For each conflict, prompts: `[s]kip / [o]verwrite / [a]ll overwrite / [c]ancel`
+- Press `[a]` to overwrite all remaining conflicts
+
+**Example:**
+```bash
+symlinkit -or ~/dotfiles/scripts ~/bin
+```
+
+---
+
+### `-dr` / `-rd` (Delete Recursive)
+
+Interactively delete all symlinks in a directory.
+
+**Syntax:**
+```bash
+symlinkit -dr DIRECTORY
+symlinkit -rd DIRECTORY  # Both orders work
+```
+
+**Behavior:**
+- Finds all symlinks in directory
+- For each symlink, prompts: `[d]elete / [a]ll delete / [s]kip / [q]uit`
+- Press `[a]` to delete all remaining symlinks
+- Source files never deleted, only symlinks
+- Shows summary: deleted/skipped counts
+
+**Example:**
+```bash
+symlinkit -dr ~/.config
+
+# Output:
+# Found 3 symlink(s) in /home/user/.config
+# /home/user/.config/nvim → /home/user/dotfiles/nvim
+# [d]elete / [a]ll delete / [s]kip / [q]uit >
+```
+
+**With dry-run:**
+```bash
+symlinkit --dry-run -dr ~/test-links
+# Shows "Would delete (all)" without removing links
+```
+
+**See:** [[Symlink Modes#Recursive Operations]]
+
+---
+
 ## Preview Flags
 
 ### `--dry-run`
@@ -494,7 +614,7 @@ symlinkit -v
 
 **Output:**
 ```
-symlinkit 1.7.0 (Linux+WSL)
+symlinkit 1.8.0 (Linux+WSL)
 ```
 
 ---
@@ -648,6 +768,12 @@ Standard behavior, all features available.
 - `-o` (overwrite)
 - `-m` (merge)
 - `-d` (delete)
+- `-r` / `--recursive` (recursive modifier)
+
+### Flag Chaining Shortcuts
+- `-cr` / `-rc` (create recursive)
+- `-or` / `-ro` (overwrite recursive)
+- `-dr` / `-rd` (delete recursive)
 
 ### Preview/Safety
 - `--dry-run`
@@ -682,11 +808,20 @@ Standard behavior, all features available.
 symlinkit --dry-run -c SOURCE DEST
 symlinkit --dry-run -o SOURCE DEST
 symlinkit --dry-run -m SOURCE DEST
+symlinkit --dry-run -dr DIR  # Preview recursive delete
+```
+
+### Flag Chaining
+```bash
+symlinkit -cr SOURCE DEST    # Create recursive
+symlinkit -or SOURCE DEST    # Overwrite recursive
+symlinkit -dr DIR            # Delete recursive
 ```
 
 ### Visual Feedback
 ```bash
 symlinkit -o SOURCE DEST --tree
+symlinkit -cr SOURCE DEST --tree  # With flag chaining
 ```
 
 ### Automated Reporting
@@ -759,6 +894,10 @@ ls -la TARGET  # Check if it's a symlink
 | `-o` | src dest | Overwrite mode | - |
 | `-m` | src dest | Merge mode | - |
 | `-d` | target | Delete mode | - |
+| `-r` / `--recursive` | - | Recursive flag (combine with -c, -o, -d) | - |
+| `-cr` / `-rc` | src dest | Create recursive (same as -m) | - |
+| `-or` / `-ro` | src dest | Overwrite recursive with prompts | - |
+| `-dr` / `-rd` | dir | Delete recursive (interactive) | - |
 | `--dry-run` | - | Preview changes | No |
 | `--list` | [dir] | List symlinks | No |
 | `--broken` | [dir] | Find broken links | No |

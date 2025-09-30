@@ -320,6 +320,169 @@ $ symlinkit -d ~/nonexistent
 
 ---
 
+## Recursive Operations (`-r`)
+
+The recursive flag can be combined with create, overwrite, and delete modes for more powerful operations.
+
+### Flag Chaining Shortcuts
+
+For convenience, you can chain flags instead of using them separately:
+
+```bash
+-cr  # Create recursive (same as -m)
+-or  # Overwrite recursive
+-dr  # Delete recursive
+```
+
+### Create Recursive (`-cr`)
+
+Equivalent to merge mode (`-m`). Links directory contents recursively.
+
+```bash
+# These are identical:
+symlinkit -m ~/dotfiles/config ~/.config
+symlinkit -cr ~/dotfiles/config ~/.config
+```
+
+Result:
+```
+~/.config/config/* → ~/dotfiles/config/*
+```
+
+### Overwrite Recursive (`-or`)
+
+Recursively overwrites files with symlinks. Works like merge mode but automatically handles conflicts with interactive prompts.
+
+```bash
+symlinkit -or ~/dotfiles/scripts ~/bin
+```
+
+**Interactive prompts:**
+```
+⚠️  Conflict: /home/user/bin/scripts/deploy.sh exists.
+[s]kip / [o]verwrite / [a]ll overwrite / [c]ancel >
+```
+
+Options:
+- **[s]kip** - Leave existing file unchanged
+- **[o]verwrite** - Replace this one file with symlink
+- **[a]ll overwrite** - Replace ALL remaining files with symlinks (no more prompts)
+- **[c]ancel** - Abort operation
+
+### Delete Recursive (`-dr`)
+
+Interactively delete all symlinks in a directory. Perfect for cleanup operations.
+
+#### Syntax
+
+```bash
+symlinkit -dr DIRECTORY
+```
+
+#### How It Works
+
+1. Finds all symlinks in the directory
+2. For each symlink, prompts: `[d]elete / [a]ll delete / [s]kip / [q]uit`
+3. Only removes symlinks (source files stay safe)
+4. Shows summary of deleted/skipped counts
+
+#### Examples
+
+##### Basic Recursive Delete
+
+```bash
+symlinkit -dr ~/.config
+```
+
+Output:
+```
+Found 3 symlink(s) in /home/user/.config
+/home/user/.config/nvim → /home/user/dotfiles/nvim
+[d]elete / [a]ll delete / [s]kip / [q]uit > d
+❌ Deleted: /home/user/.config/nvim
+
+/home/user/.config/fish → /home/user/dotfiles/fish
+[d]elete / [a]ll delete / [s]kip / [q]uit > d
+❌ Deleted: /home/user/.config/fish
+
+/home/user/.config/alacritty → /home/user/dotfiles/alacritty
+[d]elete / [a]ll delete / [s]kip / [q]uit > d
+❌ Deleted: /home/user/.config/alacritty
+
+📊 Summary: 3 deleted, 0 skipped
+```
+
+##### Using `[a]ll` Option
+
+Press `[a]` on the first prompt to delete all remaining symlinks without further prompts:
+
+```bash
+symlinkit -dr ~/test-links
+```
+
+```
+Found 10 symlink(s) in /home/user/test-links
+/home/user/test-links/link1 → /home/user/source/file1
+[d]elete / [a]ll delete / [s]kip / [q]uit > a
+❌ Deleted (all): /home/user/test-links/link1
+❌ Deleted (all): /home/user/test-links/link2
+❌ Deleted (all): /home/user/test-links/link3
+...
+📊 Summary: 10 deleted, 0 skipped
+```
+
+##### Dry Run Preview
+
+Always safe to preview first:
+
+```bash
+symlinkit --dry-run -dr ~/.local/share
+```
+
+Output:
+```
+Found 5 symlink(s) in /home/user/.local/share
+/home/user/.local/share/nvim → /home/user/.config/nvim
+[d]elete / [a]ll delete / [s]kip / [q]uit > a
+❌ Would delete (all): /home/user/.local/share/nvim
+❌ Would delete (all): /home/user/.local/share/fish
+...
+📊 Summary: 5 deleted, 0 skipped
+```
+
+All symlinks remain after dry-run.
+
+##### Quit Early
+
+Use `[q]uit` to exit immediately:
+
+```bash
+symlinkit -dr ~/.config
+```
+
+```
+[d]elete / [a]ll delete / [s]kip / [q]uit > q
+Exiting...
+📊 Summary: 0 deleted, 0 skipped
+```
+
+#### Safety Features
+
+- **Source files protected**: Only symlinks are deleted, never source files
+- **Validation**: Only processes actual symlinks
+- **Interactive control**: Confirm each deletion or use `[a]ll`
+- **Dry run support**: Test with `--dry-run` first
+- **Early exit**: Use `[q]uit` to stop anytime
+
+#### When to Use Recursive Delete
+
+- **Test cleanup**: Remove all test symlinks quickly
+- **Reorganization**: Clear out old symlink structure
+- **Directory migration**: Delete links before recreating elsewhere
+- **Selective removal**: Skip some, delete others interactively
+
+---
+
 ## Mode Comparison
 
 | Feature | Create (`-c`) | Overwrite (`-o`) | Merge (`-m`) | Delete (`-d`) |

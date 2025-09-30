@@ -170,6 +170,155 @@ Output:
 
 ---
 
+## Interactive Operations
+
+All interactive modes in symlinkit support the universal `[a]ll` option for bulk actions, making it easy to apply decisions to all remaining items without repeated prompts.
+
+### Merge Mode Interactive Prompts
+
+When conflicts are detected during merge operations:
+
+```bash
+symlinkit -m ~/dotfiles ~/.config
+```
+
+Prompt:
+```
+⚠️ Conflict: /home/user/.config/settings.json exists.
+[s]kip / [o]verwrite / [a]ll overwrite / [c]ancel >
+```
+
+**Options:**
+- **`[s]kip`** - Leave this file unchanged, don't create symlink
+- **`[o]verwrite`** - Replace this one file with symlink
+- **`[a]ll overwrite`** - Replace ALL remaining conflicts with symlinks (no more prompts)
+- **`[c]ancel`** - Abort the entire operation
+
+**Using `[a]ll overwrite`:**
+```bash
+# First conflict
+⚠️ Conflict: /home/user/.config/file1.conf exists.
+[s]kip / [o]verwrite / [a]ll overwrite / [c]ancel > a
+
+# Remaining conflicts automatically overwritten
+🔄 Overwriting (all): /home/user/.config/file1.conf
+🔄 Overwriting (all): /home/user/.config/file2.conf
+🔄 Overwriting (all): /home/user/.config/file3.conf
+```
+
+### Recursive Delete Interactive Prompts
+
+When deleting multiple symlinks in a directory:
+
+```bash
+symlinkit -dr ~/.config
+```
+
+Prompt:
+```
+Found 5 symlink(s) in /home/user/.config
+/home/user/.config/nvim → /home/user/dotfiles/nvim
+[d]elete / [a]ll delete / [s]kip / [q]uit >
+```
+
+**Options:**
+- **`[d]elete`** - Delete this one symlink, prompt for next
+- **`[a]ll delete`** - Delete ALL remaining symlinks (no more prompts)
+- **`[s]kip`** - Skip this symlink, keep it, prompt for next
+- **`[q]uit`** - Exit immediately, stop processing
+
+**Using `[a]ll delete`:**
+```bash
+# First symlink
+/home/user/.config/nvim → /home/user/dotfiles/nvim
+[d]elete / [a]ll delete / [s]kip / [q]uit > a
+
+# Remaining symlinks automatically deleted
+❌ Deleted (all): /home/user/.config/nvim
+❌ Deleted (all): /home/user/.config/fish
+❌ Deleted (all): /home/user/.config/alacritty
+📊 Summary: 3 deleted, 0 skipped
+```
+
+### Fix-Broken Interactive Prompts
+
+When repairing broken symlinks:
+
+```bash
+symlinkit --fix-broken ~/.config
+```
+
+Prompt:
+```
+⚠️ Broken: /home/user/.config/old-plugin → /home/user/removed/old-plugin (missing)
+[d]elete / [a]ll delete / [u]pdate / [s]kip >
+```
+
+**Options:**
+- **`[d]elete`** - Delete this broken symlink, prompt for next
+- **`[a]ll delete`** - Delete ALL remaining broken symlinks (no more prompts)
+- **`[u]pdate`** - Update this symlink to point to a new target (fzf picker)
+- **`[s]kip`** - Leave this broken symlink as-is, prompt for next
+
+**Using `[a]ll delete`:**
+```bash
+# First broken symlink
+⚠️ Broken: /home/user/.config/old-plugin → /home/user/removed/old-plugin
+[d]elete / [a]ll delete / [u]pdate / [s]kip > a
+
+# Remaining broken symlinks automatically deleted
+❌ Deleted (all): /home/user/.config/old-plugin
+❌ Deleted (all): /home/user/.config/deprecated
+❌ Deleted (all): /home/user/.config/old-config
+📊 Summary: 3 deleted, 0 updated, 0 skipped
+```
+
+### Dry-Run with Interactive Operations
+
+All interactive modes work with `--dry-run` to preview actions:
+
+```bash
+# Preview recursive delete
+symlinkit --dry-run -dr ~/.config
+```
+
+Output:
+```
+/home/user/.config/nvim → /home/user/dotfiles/nvim
+[d]elete / [a]ll delete / [s]kip / [q]uit > a
+❌ Would delete (all): /home/user/.config/nvim
+❌ Would delete (all): /home/user/.config/fish
+📊 Summary: 2 deleted, 0 skipped
+```
+
+All symlinks remain intact after dry-run completion.
+
+### When to Use `[a]ll` Options
+
+**Use `[a]ll` when:**
+- ✅ You're confident about the action
+- ✅ Applying the same decision to many items
+- ✅ You've previewed with dry-run first
+- ✅ Cleaning up test environments
+- ✅ Bulk operations on known-good data
+
+**Don't use `[a]ll` when:**
+- ❌ First time running the command
+- ❌ Mixed content that needs individual review
+- ❌ Production environments without testing
+- ❌ Uncertain about consequences
+- ❌ Haven't run dry-run first
+
+### Best Practices
+
+1. **Always dry-run first** - Use `--dry-run` to preview before using `[a]ll`
+2. **Review the first few items** - Check 2-3 items manually before committing to `[a]ll`
+3. **Use `[q]uit` to exit early** - Available in recursive delete mode
+4. **Check summaries** - Review the final count after operations complete
+5. **Combine with backups** - Especially when using `[a]ll overwrite`
+
+---
+
 ## Combining Flags
 
 Powerful combinations for advanced workflows.

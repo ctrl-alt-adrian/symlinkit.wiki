@@ -4,6 +4,7 @@ This page provides comprehensive examples of how to use symlinkit effectively ac
 
 ## 📋 Table of Contents
 - [Basic Operations](#basic-operations)
+- [Flag Chaining & Recursive Operations](#flag-chaining--recursive-operations)
 - [Interactive Selection Examples](#interactive-selection-examples)
 - [Dotfiles Management](#dotfiles-management)
 - [System Administration](#system-administration)
@@ -51,6 +52,153 @@ symlinkit -o
 symlinkit
 # → Error: "No operation specified. Use -o (overwrite), -m (merge), or -d (delete)."
 # → Lists all available operations and commands
+```
+
+---
+
+## 🔗 Flag Chaining & Recursive Operations
+
+### Create Recursive (`-cr`)
+
+Create symlinks recursively using intuitive flag chaining:
+
+```bash
+# Traditional merge mode
+symlinkit -m ~/dotfiles/config ~/.config
+
+# New flag chaining syntax (identical behavior)
+symlinkit -cr ~/dotfiles/config ~/.config
+
+# Both reverse orders work
+symlinkit -rc ~/dotfiles/config ~/.config
+```
+
+**Result:**
+```
+~/.config/config/file1 → ~/dotfiles/config/file1
+~/.config/config/file2 → ~/dotfiles/config/file2
+~/.config/config/file3 → ~/dotfiles/config/file3
+```
+
+### Overwrite Recursive (`-or`)
+
+Recursively create symlinks with interactive conflict prompts:
+
+```bash
+# Overwrite mode with recursive linking
+symlinkit -or ~/dotfiles/scripts ~/bin
+```
+
+**Interactive prompts on conflicts:**
+```
+⚠️ Conflict: /home/user/bin/scripts/deploy.sh exists.
+[s]kip / [o]verwrite / [a]ll overwrite / [c]ancel > o
+🔄 Overwriting: /home/user/bin/scripts/deploy.sh
+
+⚠️ Conflict: /home/user/bin/scripts/backup.sh exists.
+[s]kip / [o]verwrite / [a]ll overwrite / [c]ancel > a
+🔄 Overwriting (all): /home/user/bin/scripts/backup.sh
+🔄 Overwriting (all): /home/user/bin/scripts/restore.sh
+```
+
+**Using `[a]ll overwrite`:** Press `[a]` to automatically overwrite all remaining conflicts without more prompts.
+
+### Delete Recursive (`-dr`)
+
+Interactively delete all symlinks in a directory:
+
+```bash
+# Delete multiple symlinks with confirmation
+symlinkit -dr ~/.config
+```
+
+**Output:**
+```
+Found 5 symlink(s) in /home/user/.config
+/home/user/.config/nvim → /home/user/dotfiles/nvim
+[d]elete / [a]ll delete / [s]kip / [q]uit > d
+❌ Deleted: /home/user/.config/nvim
+
+/home/user/.config/fish → /home/user/dotfiles/fish
+[d]elete / [a]ll delete / [s]kip / [q]uit > a
+❌ Deleted (all): /home/user/.config/fish
+❌ Deleted (all): /home/user/.config/alacritty
+❌ Deleted (all): /home/user/.config/kitty
+
+📊 Summary: 4 deleted, 0 skipped
+```
+
+**Options explained:**
+- `[d]elete` - Delete this symlink, prompt for next
+- `[a]ll delete` - Delete all remaining symlinks without prompts
+- `[s]kip` - Skip this symlink, keep it
+- `[q]uit` - Exit immediately
+
+### Dry-Run with Recursive Operations
+
+Always preview recursive operations first:
+
+```bash
+# Preview recursive delete
+symlinkit --dry-run -dr ~/test-links
+```
+
+**Output:**
+```
+Found 3 symlink(s) in /home/user/test-links
+/home/user/test-links/link1 → /home/user/source/file1
+[d]elete / [a]ll delete / [s]kip / [q]uit > a
+❌ Would delete (all): /home/user/test-links/link1
+❌ Would delete (all): /home/user/test-links/link2
+❌ Would delete (all): /home/user/test-links/link3
+📊 Summary: 3 deleted, 0 skipped
+
+(Dry run: no changes applied)
+```
+
+All symlinks remain intact after dry-run.
+
+### Real-World Examples
+
+**Cleanup Test Environment:**
+```bash
+# Preview what would be deleted
+symlinkit --dry-run -dr ~/test-env
+
+# Delete all test symlinks
+symlinkit -dr ~/test-env
+# Press [a] on first prompt to delete all
+```
+
+**Reorganize Configuration:**
+```bash
+# Step 1: Remove old symlinks
+symlinkit -dr ~/.config/old-setup
+
+# Step 2: Create new symlinks recursively
+symlinkit -cr ~/dotfiles/new-config ~/.config
+```
+
+**Batch Config Update:**
+```bash
+# Overwrite all existing configs with new versions
+symlinkit -or ~/dotfiles/updated-config ~/.config
+# Press [a] on first conflict to update all
+```
+
+**Safe Migration Workflow:**
+```bash
+# 1. Preview changes
+symlinkit --dry-run -dr ~/.old-configs
+
+# 2. Delete old symlinks
+symlinkit -dr ~/.old-configs
+
+# 3. Create new structure
+symlinkit -cr ~/new-dotfiles ~/.config
+
+# 4. Verify with tree view
+symlinkit --tree ~/.config
 ```
 
 ---

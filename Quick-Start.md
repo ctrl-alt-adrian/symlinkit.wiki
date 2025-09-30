@@ -66,6 +66,76 @@ symlinkit -d ~/.vimrc
 
 ---
 
+## Flag Chaining Shortcuts
+
+symlinkit supports convenient flag chaining for recursive operations.
+
+### Create Recursive (`-cr`)
+
+Equivalent to merge mode - links directory contents recursively:
+
+```bash
+# These are identical
+symlinkit -m ~/dotfiles/config ~/.config
+symlinkit -cr ~/dotfiles/config ~/.config
+```
+
+**What happened?**
+- Each file in `~/dotfiles/config` becomes a symlink in `~/.config/config/`
+- More intuitive syntax for recursive creation
+
+### Overwrite Recursive (`-or`)
+
+Recursively overwrite with interactive prompts:
+
+```bash
+# Replace existing files with symlinks, prompt on conflicts
+symlinkit -or ~/dotfiles/scripts ~/bin
+```
+
+**What happened?**
+- Creates symlinks recursively like merge mode
+- For conflicts, prompts: `[s]kip / [o]verwrite / [a]ll overwrite / [c]ancel`
+- Press `[a]` to overwrite all remaining conflicts without more prompts
+
+### Delete Recursive (`-dr`)
+
+Interactively delete all symlinks in a directory:
+
+```bash
+# Delete multiple symlinks with prompts
+symlinkit -dr ~/.config
+```
+
+**What happened?**
+- Finds all symlinks in the directory
+- For each symlink, prompts: `[d]elete / [a]ll delete / [s]kip / [q]uit`
+- Press `[a]` to delete all remaining symlinks without more prompts
+- Source files are never deleted, only symlinks
+
+### Using the `[a]ll` Option
+
+All interactive modes support `[a]ll` for bulk actions:
+
+```bash
+# Recursive delete example
+symlinkit -dr ~/test-links
+
+# First prompt
+/home/user/test-links/link1 → /home/user/source/file1
+[d]elete / [a]ll delete / [s]kip / [q]uit > a
+
+# Remaining symlinks deleted automatically
+❌ Deleted (all): /home/user/test-links/link1
+❌ Deleted (all): /home/user/test-links/link2
+❌ Deleted (all): /home/user/test-links/link3
+📊 Summary: 3 deleted, 0 skipped
+```
+
+**Tip**: Always preview with `--dry-run` before using `[a]ll` options!
+
+---
+
 ## Safe Exploration with Dry Run
 
 Always preview changes before applying them:
@@ -174,6 +244,12 @@ For each broken link, you can:
 - `-o` - Overwrite mode (replace target with symlink)
 - `-m` - Merge mode (recursively link contents)
 - `-d` - Delete mode (remove a symlink)
+- `-r` - Recursive flag (combine with other operations)
+
+### Flag Chaining Shortcuts
+- `-cr` / `-rc` - Create recursive (same as `-m`)
+- `-or` / `-ro` - Overwrite recursive with prompts
+- `-dr` / `-rd` - Delete recursive (interactive)
 
 ### Safety Flags
 - `--dry-run` - Preview changes without applying
@@ -199,11 +275,19 @@ symlinkit -o ~/source/file ~/.file
 symlinkit --dry-run -m ~/dotfiles ~/.config
 symlinkit -m ~/dotfiles ~/.config
 
+# Flag chaining shortcuts
+symlinkit -cr ~/dotfiles/config ~/.config    # Create recursive
+symlinkit -or ~/dotfiles/scripts ~/bin       # Overwrite recursive
+symlinkit -dr ~/.config                      # Delete recursive
+
+# Preview recursive operations
+symlinkit --dry-run -dr ~/test-links
+
 # List and inspect
 symlinkit --list ~/.config
 symlinkit --broken ~/.config
 
-# Delete a symlink
+# Delete a single symlink
 symlinkit -d ~/.config/old-link
 
 # View as tree
