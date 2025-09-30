@@ -18,7 +18,7 @@ This comprehensive guide explains symlinkit's testing system, how to run tests, 
 symlinkit includes a comprehensive test suite that ensures all functionality works correctly across different platforms. All tests are committed to the repository in the `tests/` directory.
 
 ### Key Principles
-- **🧪 Comprehensive Coverage** - 31 tests cover all major functionality and edge cases
+- **🧪 Comprehensive Coverage** - Tests cover all major functionality and edge cases
 - **🔄 Cross-platform Support** - Tests work on Linux, macOS, and WSL
 - **⚡ Graceful Degradation** - Missing optional dependencies don't break the test suite
 - **📊 Clear Reporting** - Colored output with detailed pass/fail information
