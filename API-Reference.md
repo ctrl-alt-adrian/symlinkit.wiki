@@ -18,7 +18,7 @@ symlinkit [FLAGS] [SOURCE] [DESTINATION]
 
 ### `-c` (Create Mode)
 
-Create a new symlink safely (fails if target exists).
+Create a new symlink safely (fails if destination path exists).
 
 **Syntax:**
 ```bash
@@ -26,10 +26,10 @@ symlinkit -c SOURCE DESTINATION
 ```
 
 **Behavior:**
-- Checks if target already exists
-- Fails with helpful error if target exists
-- Creates symlink only if path is free
-- Suggests `-o` or `-m` for existing targets
+- Checks if destination path already exists
+- Fails with helpful error if destination exists
+- Creates symlink only if destination path is free
+- Suggests `-o` or `-m` for existing destinations
 
 **Example:**
 ```bash
@@ -51,7 +51,7 @@ symlinkit -c ~/dotfiles/.vimrc ~/.vimrc
 
 ### `-o` (Overwrite Mode)
 
-Replace target with a single symlink.
+Replace existing file or directory at destination path with a symlink.
 
 **Syntax:**
 ```bash
@@ -59,7 +59,7 @@ symlinkit -o SOURCE DESTINATION
 ```
 
 **Behavior:**
-- Removes existing target (file or directory)
+- Removes existing file/directory at destination path
 - Creates symlink: `DESTINATION/basename(SOURCE) → SOURCE`
 - Single symlink result
 
@@ -104,13 +104,13 @@ Remove a symlink safely.
 
 **Syntax:**
 ```bash
-symlinkit -d TARGET
+symlinkit -d SYMLINK_PATH
 ```
 
 **Behavior:**
-- Validates TARGET is a symlink
-- Shows symlink target
-- Removes symlink only (not target)
+- Validates SYMLINK_PATH is a symlink
+- Shows what the symlink points to
+- Removes symlink only (not what it points to)
 - Errors if not a symlink
 
 **Example:**
@@ -220,7 +220,7 @@ symlinkit -rd DIRECTORY  # Both orders work
 - Finds all symlinks in directory
 - For each symlink, prompts: `[d]elete / [a]ll delete / [s]kip / [q]uit`
 - Press `[a]` to delete all remaining symlinks
-- Source files never deleted, only symlinks
+- Only removes symlinks, never what they point to
 - Shows summary: deleted/skipped counts
 
 **Example:**
@@ -348,7 +348,7 @@ symlinkit --list-verbose ~/.config
 
 ### `--broken [DIR]`
 
-Find broken symlinks (pointing to non-existent targets).
+Find broken symlinks (pointing to non-existent paths).
 
 **Syntax:**
 ```bash
@@ -382,7 +382,7 @@ symlinkit --fix-broken [DIRECTORY]
 
 **Interactive prompts:**
 - `[d]elete` - Remove broken symlink
-- `[u]pdate` - Point to new target
+- `[u]pdate` - Point to new path
 - `[s]kip` - Leave unchanged
 
 **Example:**
@@ -658,8 +658,8 @@ Source file or directory to symlink from.
 **Type:** File path (absolute or relative)
 
 **Usage:**
-- Required for `-o` and `-m` modes
-- Optional for `-d` mode (interactive if omitted)
+- Required for `-c`, `-o` and `-m` modes
+- Not used in `-d` mode
 
 **Examples:**
 ```bash
@@ -677,7 +677,7 @@ Destination directory for symlink creation.
 **Type:** Directory path (absolute or relative)
 
 **Usage:**
-- Required for `-o` and `-m` modes
+- Required for `-c`, `-o` and `-m` modes
 - Not used in `-d` mode
 
 **Examples:**
@@ -878,10 +878,10 @@ symlinkit -o source dest
 
 **Cause:** Tried to delete non-symlink with `-d`
 
-**Solution:** Verify target is a symlink
+**Solution:** Verify path is a symlink
 
 ```bash
-ls -la TARGET  # Check if it's a symlink
+ls -la PATH  # Check if it's a symlink
 ```
 
 ---
@@ -893,7 +893,7 @@ ls -la TARGET  # Check if it's a symlink
 | `-c` | src dest | Create mode (safe) | - |
 | `-o` | src dest | Overwrite mode | - |
 | `-m` | src dest | Merge mode | - |
-| `-d` | target | Delete mode | - |
+| `-d` | symlink | Delete mode | - |
 | `-r` / `--recursive` | - | Recursive flag (combine with -c, -o, -d) | - |
 | `-cr` / `-rc` | src dest | Create recursive (same as -m) | - |
 | `-or` / `-ro` | src dest | Overwrite recursive with prompts | - |

@@ -25,7 +25,7 @@ symlinkit -c ~/dotfiles/.vimrc ~/.vimrc
 
 ### Basic Overwrite Mode
 
-Replace an existing target with a symlink to your source:
+Replace an existing file/directory with a symlink:
 
 ```bash
 # Replace existing file with symlink: ~/.vimrc → ~/dotfiles/.vimrc
@@ -62,7 +62,7 @@ symlinkit -d ~/.vimrc
 **What happened?**
 - The symlink `~/.vimrc` is removed
 - The original file (`~/dotfiles/.vimrc`) remains untouched
-- Only works on symlinks (fails if target is a regular file)
+- Only works on symlinks (fails if path is a regular file)
 
 ---
 
@@ -318,7 +318,7 @@ symlinkit ~/source ~/dest
 
 # CORRECT: Specify -c, -o, or -m
 symlinkit -c ~/source ~/dest  # Safe first-time creation
-symlinkit -o ~/source ~/dest  # Replace existing target
+symlinkit -o ~/source ~/dest  # Replace existing file/directory
 ```
 
 ### Wrong Mode Selection

@@ -23,10 +23,10 @@ symlinkit -c SOURCE DESTINATION
 
 ### Behavior
 
-1. Checks if target already exists
-2. Fails with helpful error if target exists
-3. Creates symlink only if path is free
-4. Suggests `-o` or `-m` for existing targets
+1. Checks if destination path already exists
+2. Fails with helpful error if destination exists
+3. Creates symlink only if destination path is free
+4. Suggests `-o` or `-m` for existing destinations
 
 ### When to Use
 
@@ -62,13 +62,15 @@ Output:
 
 ### Error Handling
 
-If target already exists:
+If destination path already exists:
 
 ```bash
 $ symlinkit -c ~/dotfiles/.vimrc ~/.vimrc
 ❌ Target already exists: /home/user/.vimrc
    Use -o to overwrite or -m to merge into existing target
 ```
+
+Note: The error message says "Target" but refers to the destination path where the symlink would be created.
 
 ### Safety Features
 
@@ -102,7 +104,7 @@ fi
 
 ## Overwrite Mode (`-o`)
 
-Replace a target file or directory with a single symlink.
+Replace an existing file or directory at the destination path with a symlink.
 
 ### How It Works
 
@@ -119,9 +121,9 @@ symlinkit -o SOURCE DESTINATION
 
 ### Behavior
 
-1. Removes the target if it exists
-2. Creates a symlink pointing to source
-3. Target becomes: `DESTINATION/basename(SOURCE) → SOURCE`
+1. Removes existing file/directory at destination path if it exists
+2. Creates a symlink at that location pointing to source
+3. Result: `DESTINATION/basename(SOURCE) → SOURCE`
 
 ### When to Use
 
@@ -154,7 +156,7 @@ Result:
 
 ### Conflict Handling
 
-If target exists and no mode was specified:
+If destination path exists and no mode was specified:
 ```
 ⚠️  /home/user/.vimrc exists.
 [o]verwrite / [m]erge / [c]ancel >
@@ -302,9 +304,10 @@ Output:
 
 ### Safety Features
 
-- **Validation**: Only deletes if target is a symlink
-- **Feedback**: Shows what symlink pointed to
+- **Validation**: Only deletes if path is actually a symlink
+- **Feedback**: Shows what the symlink pointed to before deletion
 - **Dry run**: Preview deletion before applying
+- **Target preservation**: Never deletes what the symlink points to, only the symlink itself
 
 ### Error Cases
 
