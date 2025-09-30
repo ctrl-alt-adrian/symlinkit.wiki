@@ -614,7 +614,7 @@ symlinkit -v
 
 **Output:**
 ```
-symlinkit 1.8.0 (Linux+WSL)
+symlinkit 1.8.3 (Linux+WSL)
 ```
 
 ---

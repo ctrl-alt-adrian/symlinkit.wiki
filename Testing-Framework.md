@@ -15,14 +15,14 @@ This comprehensive guide explains symlinkit's testing system, how to run tests, 
 
 ## 🎯 Overview
 
-symlinkit uses a **generated testing system** that keeps the repository clean while providing comprehensive test coverage. Tests are generated locally when needed, ensuring thorough validation without bloating the codebase.
+symlinkit includes a comprehensive test suite that ensures all functionality works correctly across different platforms. All tests are committed to the repository in the `tests/` directory.
 
 ### Key Principles
-- **🚀 No Committed Test Files** - Tests are generated locally via `generate-tests.sh`
-- **🧪 Comprehensive Coverage** - Tests cover all major functionality and edge cases
+- **🧪 Comprehensive Coverage** - 31 tests cover all major functionality and edge cases
 - **🔄 Cross-platform Support** - Tests work on Linux, macOS, and WSL
 - **⚡ Graceful Degradation** - Missing optional dependencies don't break the test suite
 - **📊 Clear Reporting** - Colored output with detailed pass/fail information
+- **✅ CI/CD Integration** - All tests run automatically on pull requests
 
 ---
 
@@ -30,67 +30,71 @@ symlinkit uses a **generated testing system** that keeps the repository clean wh
 
 ### Quick Start
 ```bash
-# 1. Generate test files
-./generate-tests.sh
+# Run the complete test suite
+./tests/simple_test.sh
 
-# 2. Make test scripts executable (if needed)
-chmod +x *.sh
-
-# 3. Run all tests
-./run_tests.sh
-
-# 4. View help for any script
-./generate-tests.sh --help
-./run_tests.sh --help
+# Run JSON fallback tests
+./tests/test_json_fallback.sh
 ```
 
-### Individual Test Suites
-```bash
-# Run basic functionality tests only
-./simple_test.sh
+### Test Requirements
 
-# Run JSON fallback tests only
-./test_json_fallback.sh
+**Optional dependencies** (tests gracefully skip if missing):
+- `fzf` - Interactive selection tests
+- `tree` - Tree view tests
+- `jq` - JSON formatting tests
 
-# Get help for any test suite
-./simple_test.sh --help  # (if available)
-```
+**Supported platforms**:
+- ✅ Linux
+- ✅ macOS
+- ✅ WSL
+- ❌ Windows native (tests skip with clear messaging)
 
 ---
 
 ## 🏗️ Test Architecture
 
-### Core Components
+### Test Files
 
-#### 1. Test Generator (`generate-tests.sh`)
-- **Purpose**: Creates all test files locally
-- **Generated Files**:
-  - `simple_test.sh` - Basic functionality tests
-  - `test_json_fallback.sh` - JSON functionality without jq
-  - `run_tests.sh` - Main test runner with dependency management
+All test files are located in the `tests/` directory:
+- `simple_test.sh` - Complete test suite with 31 comprehensive tests
+- `test_json_fallback.sh` - JSON functionality without jq
 
-#### 2. Test Runner (`run_tests.sh`)
-- **Dependency checking**: Validates required and optional dependencies
-- **OS compatibility**: Checks platform support
-- **Orchestration**: Runs all test suites in order
-- **Reporting**: Aggregates results and provides summary
+### Test Suite Structure
 
-#### 3. Test Suites
-
-##### Simple Tests (`simple_test.sh`)
+#### `simple_test.sh` (31 tests)
 ```bash
-# Test structure
-test_basic_commands()      # --version, --help, flag parsing
-test_json_functionality()  # Basic JSON output modes
-test_symlink_operations()  # Core symlink creation and inspection
+test_basic_commands()      # Version, help flags
+test_json_functionality()  # JSON output modes (list, broken, count)
+test_symlink_operations()  # Create, overwrite, merge, delete operations
+test_tree_operations()     # Tree view functionality
 ```
 
-##### JSON Fallback Tests (`test_json_fallback.sh`)
-```bash
-# Test structure
-test_json_without_jq()     # JSON formatting without jq dependency
-test_json_with_jq()        # Validation with jq when available
-```
+#### Test Categories in simple_test.sh:
+1. **Basic Commands** (2 tests)
+   - Version flag
+   - Help flag
+
+2. **JSON Functionality** (5 tests)
+   - JSON list mode
+   - JSON broken mode
+   - JSON count mode
+
+3. **Symlink Operations** (22 tests)
+   - Create mode (dry-run, actual, fail-if-exists)
+   - Overwrite mode (dry-run, actual)
+   - Merge mode (dry-run, actual)
+   - Delete mode (dry-run, actual, preserve source)
+   - Recursive delete (dry-run, skip all, delete all, [a]ll option)
+   - Flag chaining (-cr, -or)
+   - List/list-verbose modes
+   - Broken symlink detection
+   - Fix-broken functionality
+   - Empty directory handling
+
+4. **Tree Operations** (2 tests)
+   - Tree mode
+   - Tree-verbose mode
 
 ### Test Framework Functions
 
@@ -100,7 +104,6 @@ test_json_with_jq()        # Validation with jq when available
 print_test("Test description")           # Announce test start
 assert_success()                         # Check last command succeeded
 assert_contains(output, expected)        # Verify string containment
-assert_valid_json_array(output)         # Validate JSON format
 
 # Environment management
 setup_test_env()                         # Create test directories/files
@@ -109,11 +112,11 @@ cleanup_test_env()                       # Remove test artifacts
 
 #### Test Environment Structure
 ```bash
-TEST_DIR="/tmp/symlinkit_test_$$"        # Unique per test run
-├── source/                              # Source files for linking
+TEST_DIR="/tmp/symlinkit_simple_test_$$"  # Unique per test run
+├── source/                               # Source files for linking
 │   └── file.txt
-├── dest/                                # Destination directory
-├── json_test/                           # JSON test fixtures
+├── dest/                                 # Destination directory
+├── json_test/                            # JSON test fixtures
 │   ├── good_link -> ../source/file.txt
 │   └── broken_link -> /nonexistent/path
 ```
@@ -122,32 +125,23 @@ TEST_DIR="/tmp/symlinkit_test_$$"        # Unique per test run
 
 ## ➕ Adding New Tests
 
-### Step 1: Understand the Test Structure
+### Step 1: Edit the Test File
 
-First, examine the existing test generation system:
+Tests are committed to the repository, so you can edit them directly:
 
 ```bash
-# Look at the test generator
-cat generate-tests.sh | head -50
+# Edit the main test suite
+vim tests/simple_test.sh
 
-# See how existing tests are structured
-./generate-tests.sh && head -20 simple_test.sh
+# Or create a new test file
+vim tests/test_your_feature.sh
 ```
 
-### Step 2: Choose the Right Test Suite
+### Step 2: Add Your Test Function
 
-- **Basic functionality** → Add to `simple_test.sh` generation
-- **JSON-related features** → Add to `test_json_fallback.sh` generation
-- **New major feature** → Create new test file in generator
-
-### Step 3: Modify the Generator
-
-Edit `generate-tests.sh` and add your test to the appropriate section:
+Add a new test to the appropriate section in `simple_test.sh`:
 
 ```bash
-# Example: Adding a new test to simple_test.sh
-# Find this section in generate-tests.sh:
-
 test_symlink_operations() {
     echo -e "${BLUE}=== Testing Symlink Operations ===${RESET}"
 
@@ -163,73 +157,52 @@ test_symlink_operations() {
 }
 ```
 
-### Step 4: Test Your Changes
+### Step 3: Test Your Changes
 
 ```bash
-# 1. Regenerate tests with your changes
-./generate-tests.sh
+# Run the test suite
+./tests/simple_test.sh
 
-# 2. Run the specific test suite
-./simple_test.sh  # or whichever you modified
-
-# 3. Run full test suite
-./run_tests.sh
-
-# 4. Verify your test fails when it should
-# Modify symlinkit to break your feature, then run tests
+# Verify your test fails when it should
+# Modify symlinkit to break your feature, then run tests again
 ```
 
-### Step 5: Example - Adding fzf Flag Tests
+### Step 4: Example - Adding a New Feature Test
 
-Here's how you would add tests for the new `--fzf` and `--no-fzf` flags:
+Here's how you would add tests for a new flag:
 
 ```bash
-# In generate-tests.sh, add to the simple_test.sh generation:
+test_your_new_feature() {
+    echo -e "${BLUE}=== Testing Your New Feature ===${RESET}"
 
-test_fzf_flags() {
-    echo -e "${BLUE}=== Testing fzf Flag Controls ===${RESET}"
+    print_test "Feature works in normal case"
+    output=$("$SYMLINKIT" --your-flag normal_input 2>&1)
+    assert_contains "$output" "expected_output"
 
-    print_test "--fzf flag with fzf available"
-    if command -v fzf >/dev/null 2>&1; then
-        # Test should succeed when fzf is available
-        output=$("$SYMLINKIT" --fzf --version 2>&1)
-        assert_success
-    else
-        # Test should fail when fzf is not available
-        output=$("$SYMLINKIT" --fzf --version 2>&1)
-        if [[ $? -ne 0 ]]; then
-            echo -e "${GREEN}✓ PASS (correctly failed without fzf)${RESET}"
-            TESTS_PASSED=$((TESTS_PASSED + 1))
-        else
-            echo -e "${RED}✗ FAIL (should have failed without fzf)${RESET}"
-            TESTS_FAILED=$((TESTS_FAILED + 1))
-        fi
-    fi
+    print_test "Feature handles edge case"
+    output=$("$SYMLINKIT" --your-flag edge_case 2>&1)
+    assert_success
 
-    print_test "--no-fzf flag functionality"
-    output=$("$SYMLINKIT" --no-fzf --list "$TEST_DIR/json_test" 2>&1)
-    assert_contains "$output" "good_link"
-
-    print_test "Conflicting flags detection"
-    output=$("$SYMLINKIT" --fzf --no-fzf 2>&1)
-    if [[ $? -ne 0 ]]; then
-        echo -e "${GREEN}✓ PASS (correctly rejected conflicting flags)${RESET}"
-        TESTS_PASSED=$((TESTS_PASSED + 1))
-    else
-        echo -e "${RED}✗ FAIL (should reject conflicting flags)${RESET}"
-        TESTS_FAILED=$((TESTS_FAILED + 1))
-    fi
+    print_test "Feature rejects invalid input"
+    output=$("$SYMLINKIT" --your-flag invalid 2>&1 || true)
+    assert_contains "$output" "error"
 }
 ```
 
-Then add the function call to the main execution:
+Then add the function call to main():
 
 ```bash
-# In the main() function:
-test_basic_commands
-test_json_functionality
-test_symlink_operations
-test_fzf_flags  # <-- Add this line
+main() {
+    # ...setup code...
+
+    test_basic_commands
+    test_json_functionality
+    test_symlink_operations
+    test_your_new_feature  # <-- Add this line
+    test_tree_operations
+
+    print_summary
+}
 ```
 
 ---
@@ -243,8 +216,8 @@ test_fzf_flags  # <-- Add this line
 ```bash
 # Examples of what to test:
 - Flag parsing (--help, --version, invalid flags)
-- Basic symlink operations (overwrite, merge modes)
-- Interactive mode defaults
+- Basic symlink operations (create, overwrite, merge, delete)
+- Dry-run modes
 - Error handling for invalid inputs
 ```
 
@@ -279,10 +252,9 @@ test_fzf_flags  # <-- Add this line
 ```bash
 # Examples of what to test:
 - Missing dependencies
-- Permission errors
-- Invalid paths
-- Large directory structures
+- Empty directories
 - Broken symlinks in various states
+- Interactive mode options ([a]ll, [d]elete, [s]kip)
 ```
 
 ---
@@ -311,13 +283,11 @@ test_your_feature() {
 
     # Test 3: Error case
     print_test "Feature rejects invalid input"
-    output=$("$SYMLINKIT" --your-flag invalid_input 2>&1)
+    output=$("$SYMLINKIT" --your-flag invalid_input 2>&1 || true)
     if [[ $? -ne 0 ]]; then
-        echo -e "${GREEN}✓ PASS (correctly failed)${RESET}"
-        TESTS_PASSED=$((TESTS_PASSED + 1))
+        pass
     else
-        echo -e "${RED}✗ FAIL (should have failed)${RESET}"
-        TESTS_FAILED=$((TESTS_FAILED + 1))
+        fail "Should have failed with invalid input"
     fi
 }
 ```
@@ -350,7 +320,8 @@ esac
 ```bash
 # Optional dependency tests
 if ! command -v optional_tool >/dev/null 2>&1; then
-    echo -e "${YELLOW}Skipping tests requiring optional_tool${RESET}"
+    echo -e "${YELLOW}⊘ SKIP (optional_tool not installed)${RESET}"
+    TESTS_RUN=$((TESTS_RUN + 1))
     return 0
 fi
 ```
@@ -364,7 +335,7 @@ fi
 ✅ **Cross-platform** - Works on Linux, macOS, WSL?
 ✅ **Dependencies** - Handles missing optional dependencies?
 ✅ **Edge cases** - Handles unusual but valid scenarios?
-✅ **Performance** - Reasonable performance with large inputs?
+✅ **CI/CD** - Does it pass in automated testing?
 
 ---
 
@@ -374,12 +345,11 @@ fi
 
 #### Tests Not Running
 ```bash
-# Problem: Command not found
-chmod +x generate-tests.sh run_tests.sh
+# Problem: Permission denied
+chmod +x tests/simple_test.sh
 
-# Problem: Tests not generated
-./generate-tests.sh
-ls -la *.sh
+# Problem: File not found
+ls tests/  # Should show simple_test.sh
 
 # Problem: Wrong directory
 ls symlinkit  # Should exist
@@ -389,11 +359,11 @@ pwd           # Should be in symlinkit directory
 #### Test Failures
 ```bash
 # Debug failing tests
-./simple_test.sh | grep "FAIL"
+./tests/simple_test.sh | grep "FAIL"
 
 # Run with verbose output
 set -x
-./simple_test.sh
+./tests/simple_test.sh
 set +x
 
 # Check specific functionality manually
@@ -403,20 +373,14 @@ set +x
 
 #### Missing Dependencies
 ```bash
-# Check dependency status
-./run_tests.sh | head -20
-
-# Install missing required dependencies
+# Install optional dependencies
 # Linux:
-sudo apt-get install fzf realpath
-# macOS:
-brew install fzf coreutils
+sudo apt-get install fzf tree jq
 
-# Optional dependencies (gracefully skipped if missing)
-# Linux:
-sudo apt-get install tree jq
 # macOS:
-brew install tree jq
+brew install fzf tree jq coreutils findutils
+
+# Tests will skip gracefully if dependencies are missing
 ```
 
 ### Debugging Test Framework Issues
@@ -424,7 +388,7 @@ brew install tree jq
 #### Test Environment Problems
 ```bash
 # Check test directory creation
-TEST_DIR="/tmp/symlinkit_test_$$"
+TEST_DIR="/tmp/symlinkit_simple_test_$$"
 echo "Test dir: $TEST_DIR"
 ls -la "$TEST_DIR" 2>/dev/null || echo "Test dir not created"
 
@@ -449,17 +413,15 @@ echo "Expected: '$expected'"
 
 ### Testing Interactive Features
 ```bash
-# Test non-interactive modes (recommended for automated tests)
-test_interactive_fallback() {
-    print_test "Non-interactive flag behavior"
+# Test with piped input for interactive prompts
+print_test "Recursive delete with [a]ll option"
+echo "a" | "$SYMLINKIT" -dr "$TEST_DIR/test_links" >/dev/null 2>&1
+[[ ! -L "$TEST_DIR/test_links/link1" ]] && pass || fail "Links not deleted"
 
-    # Test --no-fzf with directory argument (should not prompt)
-    output=$("$SYMLINKIT" --no-fzf --list "$TEST_DIR/json_test" 2>&1)
-    assert_contains "$output" "good_link"
-
-    # Avoid testing actual interactive prompts in automated tests
-    # Interactive testing should be done manually
-}
+# Test with multiple responses
+print_test "Multiple prompts handled correctly"
+printf "s\\ns\\n" | "$SYMLINKIT" -m "$TEST_DIR/source" "$TEST_DIR/dest" >/dev/null 2>&1
+assert_success
 ```
 
 ### Performance Testing
@@ -476,93 +438,50 @@ test_performance_basics() {
 }
 ```
 
-### Integration Testing
-```bash
-test_flag_combinations() {
-    print_test "Multiple flags work together"
-
-    output=$("$SYMLINKIT" --json --broken --sort path "$TEST_DIR/json_test" 2>&1)
-    assert_contains "$output" '"path"'
-    assert_contains "$output" "broken_link"
-
-    print_test "Conflicting flags handled properly"
-    output=$("$SYMLINKIT" --fzf --no-fzf 2>&1)
-    if [[ $? -ne 0 ]]; then
-        echo -e "${GREEN}✓ PASS (correctly rejected)${RESET}"
-        TESTS_PASSED=$((TESTS_PASSED + 1))
-    else
-        echo -e "${RED}✗ FAIL (should reject conflicting flags)${RESET}"
-        TESTS_FAILED=$((TESTS_FAILED + 1))
-    fi
-}
-```
-
 ---
 
-## 📊 Test Reporting and CI Integration
+## 📊 CI/CD Integration
 
-### Understanding Test Output
+All pull requests to symlinkit automatically run the test suite on both **Ubuntu** and **macOS** via GitHub Actions.
+
+### What Gets Tested in CI
+
+1. **Shellcheck validation** - No shell script errors
+2. **Test suite execution** - All 31 tests must pass
+3. **Version consistency** - Versions match across files
+4. **Platform compatibility** - Works on both Ubuntu and macOS
+
+### Test Output in CI
 
 #### Success Output
 ```bash
-🧪 Symlinkit Test Suite Runner
-==============================
-
-✅ Running on supported OS: Linux
-Starting test execution...
-
-Running Simple Tests...
+Starting Simple Symlinkit Test Suite
+=== Testing Basic Commands ===
 Testing: Version flag
 ✓ PASS
 Testing: Help flag
 ✓ PASS
 ...
-✅ Simple Tests passed
-
-Running JSON Fallback Tests...
-...
-✅ JSON Fallback Tests passed
-
-🎉 All tests passed successfully!
-symlinkit is working correctly.
+=== Test Summary ===
+Tests run: 31
+Passed: 37
+All tests passed!
 ```
 
 #### Failure Output
 ```bash
-Testing: Your new feature
+Testing: Your feature
 ✗ FAIL: Expected 'expected_string' in output
   Actual: 'actual output without expected string'
 
-❌ Simple Tests failed
-💥 Some tests failed.
-Please check the output above for details.
-```
-
-### Integrating with CI/CD
-```bash
-#!/bin/bash
-# CI/CD integration script
-
-set -euo pipefail
-
-echo "Setting up symlinkit tests..."
-cd symlinkit/
-
-# Generate tests
-./generate-tests.sh
-
-# Run tests with exit code handling
-if ./run_tests.sh; then
-    echo "✅ All tests passed"
-    exit 0
-else
-    echo "❌ Tests failed"
-    exit 1
-fi
+=== Test Summary ===
+Tests run: 31
+Passed: 30
+Failed: 1
 ```
 
 ---
 
-**Remember**: Every contribution to symlinkit must include appropriate tests. This ensures reliability and prevents regressions. When in doubt, add more tests rather than fewer!
+**Remember**: Every contribution to symlinkit must include appropriate tests. All tests must pass before changes can be merged. This ensures reliability and prevents regressions.
 
 *For more information on contributing, see the [[Contributing]] guide.*
