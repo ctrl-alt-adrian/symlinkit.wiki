@@ -1,22 +1,21 @@
-**Symlinkit**
+**Symlinkit Wiki Navigation**
   * [Home](Home)
 
 **Getting Started**
+
   * [Installation](Installation)
   * [Quick Start](Quick-Start)
-
-**Core Concepts**
-  * [Symlink Modes](Symlink-Modes)
   * [Usage Examples](Usage-Examples)
 
-**Features**
+**Features & Functionality**
+
   * [Interactive Selection](Interactive-Selection)
+  * [Symlink Modes](Symlink-Modes)
   * [Inspection Tools](Inspection-Tools)
   * [Advanced Features](Advanced-Features)
 
-**Technical References**
-  * [API Reference](API-Reference)
-  * [Testing Framework](Testing-Framework)
+**Development & Contributing**
 
-**How to Help**
+  * [Testing Framework](Testing-Framework)
   * [Contributing](Contributing)
+  * [API Reference](API-Reference)
