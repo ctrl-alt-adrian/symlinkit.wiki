@@ -8,21 +8,21 @@
 
 Welcome to the **symlinkit** wiki! This is your comprehensive guide to using, understanding, and contributing to symlinkit - the intelligent symlink management tool.
 
-## 🚀 What is symlinkit?
+## What is symlinkit?
 
 **symlinkit** is a command-line tool designed to make working with symbolic links effortless and intuitive. It provides:
 
-- **🧠 Intelligent Interactive Selection** - Auto-detects fzf availability, falls back gracefully to manual prompts
-- **🔀 Flexible Modes** - Overwrite, merge, and delete modes for different symlinking strategies
-- **🔍 Comprehensive Inspection** - List, find broken links, count, and visualize with tree views
-- **🛡️ Safety First** - Dry-run modes and explicit operation requirements prevent accidents
-- **🌍 Cross-Platform** - Works seamlessly on Linux, macOS, and WSL
+- **Intelligent Interactive Selection** - Auto-detects fzf availability, falls back gracefully to manual prompts
+- **Flexible Modes** - Overwrite, merge, and delete modes for different symlinking strategies
+- **Comprehensive Inspection** - List, find broken links, count, and visualize with tree views
+- **Safety First** - Dry-run modes and explicit operation requirements prevent accidents
+- **Cross-Platform** - Works seamlessly on Linux, macOS, and WSL
 
 Originally designed for dotfiles management, symlinkit excels at any scenario requiring organized symbolic link management.
 
 ---
 
-## 📚 Wiki Navigation
+## Wiki Navigation
 
 ### Getting Started
 - **[[Installation]]** - Installation methods and requirements
@@ -42,9 +42,9 @@ Originally designed for dotfiles management, symlinkit excels at any scenario re
 
 ---
 
-## ✨ Key Features Highlighted
+## Key Features Highlighted
 
-### 🎯 Intelligent fzf Integration
+### Intelligent fzf Integration
 ```bash
 # Automatically uses fzf if available
 symlinkit --list
@@ -56,7 +56,7 @@ symlinkit --fzf --broken ~/dotfiles
 symlinkit --no-fzf --list
 ```
 
-### 🔧 Flexible Symlink Operations
+### Flexible Symlink Operations
 ```bash
 # Create symlink (overwrite mode) - operation flag required
 symlinkit -o ~/dotfiles/config ~/.config
@@ -72,7 +72,7 @@ symlinkit --dry-run -m ~/dotfiles/nvim ~/.config
 symlinkit --dry-run -d ~/.local/bin/old-link
 ```
 
-### 🔍 Comprehensive Inspection
+### Comprehensive Inspection
 ```bash
 # Find all symlinks
 symlinkit --list ~/
@@ -89,7 +89,7 @@ symlinkit --json --broken ~/dotfiles
 
 ---
 
-## 🛠️ Requirements & Compatibility
+## Requirements & Compatibility
 
 ### Required
 - **None!** symlinkit works out-of-the-box on supported platforms
@@ -108,7 +108,7 @@ symlinkit --json --broken ~/dotfiles
 
 ---
 
-## 🚀 Quick Examples
+## Quick Examples
 
 ### Dotfiles Management
 ```bash
@@ -145,7 +145,7 @@ symlinkit --no-fzf -o ~/configs/vim ~/.vimrc
 
 ---
 
-## 📖 Learning Path
+## Learning Path
 
 New to symlinkit? Follow this learning path:
 
@@ -158,16 +158,16 @@ New to symlinkit? Follow this learning path:
 
 ---
 
-## 🤝 Community & Support
+## Community & Support
 
-- **🐛 Report Issues**: [GitHub Issues](https://github.com/ctrl-alt-adrian/symlinkit/issues)
-- **💡 Feature Requests**: [GitHub Issues](https://github.com/ctrl-alt-adrian/symlinkit/issues/new?labels=enhancement)
-- **📚 Questions**: [GitHub Discussions](https://github.com/ctrl-alt-adrian/symlinkit/discussions)
-- **🔧 Contribute**: See [[Contributing]] (tests required!)
+- **Report Issues**: [GitHub Issues](https://github.com/ctrl-alt-adrian/symlinkit/issues)
+- **Feature Requests**: [GitHub Issues](https://github.com/ctrl-alt-adrian/symlinkit/issues/new?labels=enhancement)
+- **Questions**: [GitHub Discussions](https://github.com/ctrl-alt-adrian/symlinkit/discussions)
+- **Contribute**: See [[Contributing]] (tests required!)
 
 ---
 
-## 📄 License
+## License
 
 symlinkit is released under the [MIT License](https://github.com/ctrl-alt-adrian/symlinkit/blob/main/LICENSE), making it free for personal and commercial use.
 

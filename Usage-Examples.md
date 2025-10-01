@@ -2,7 +2,7 @@
 
 This page provides comprehensive examples of how to use symlinkit effectively across different scenarios and workflows.
 
-## 📋 Table of Contents
+## Table of Contents
 - [Basic Operations](#basic-operations)
 - [Flag Chaining & Recursive Operations](#flag-chaining--recursive-operations)
 - [Interactive Selection Examples](#interactive-selection-examples)
@@ -15,7 +15,7 @@ This page provides comprehensive examples of how to use symlinkit effectively ac
 
 ---
 
-## 🎯 Basic Operations
+## Basic Operations
 
 ### Simple Symlink Creation
 ```bash
@@ -56,7 +56,7 @@ symlinkit
 
 ---
 
-## 🔗 Flag Chaining & Recursive Operations
+## Flag Chaining & Recursive Operations
 
 ### Create Recursive (`-cr`)
 
@@ -203,7 +203,7 @@ symlinkit --tree ~/.config
 
 ---
 
-## 🖱️ Interactive Selection Examples
+## Interactive Selection Examples
 
 ### With fzf (Enhanced Experience)
 ```bash
@@ -231,7 +231,7 @@ symlinkit --no-fzf -o
 
 ---
 
-## 🏠 Dotfiles Management
+## Dotfiles Management
 
 ### Initial Setup
 ```bash
@@ -276,7 +276,7 @@ symlinkit --json --list ~ > dotfiles-audit.json
 
 ---
 
-## ⚙️ System Administration
+## System Administration
 
 ### System-wide Symlink Management
 ```bash
@@ -330,7 +330,7 @@ symlinkit --json --list /usr/local/bin > "system-symlinks-$(date +%Y%m%d).json"
 
 ---
 
-## 💻 Development Workflows
+## Development Workflows
 
 ### Project Setup
 ```bash
@@ -365,7 +365,7 @@ symlinkit -m ~/project/dist ~/public/assets --tree-verbose
 
 ---
 
-## 🔍 Inspection & Maintenance
+## Inspection & Maintenance
 
 ### Health Monitoring
 ```bash
@@ -404,7 +404,7 @@ symlinkit --depth 2 --fix-broken ~/projects
 
 ---
 
-## 📊 JSON Output & Scripting
+## JSON Output & Scripting
 
 ### Basic JSON Operations
 ```bash
@@ -455,7 +455,7 @@ symlinkit --json --list ~ | jq 'group_by(.target | split("/")[1:2] | join("/")) 
 
 ---
 
-## 🚀 Advanced Scenarios
+## Advanced Scenarios
 
 ### Complex Directory Structures
 ```bash
@@ -508,7 +508,7 @@ fi
 
 ---
 
-## 🎯 Best Practices
+## Best Practices
 
 ### Safety First
 ```bash
@@ -547,7 +547,7 @@ symlinkit --list /                # Slow
 
 ---
 
-## 🔧 Troubleshooting Common Scenarios
+## Troubleshooting Common Scenarios
 
 ### Permission Issues
 ```bash

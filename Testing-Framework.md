@@ -2,7 +2,7 @@
 
 This comprehensive guide explains symlinkit's testing system, how to run tests, add new tests, and ensure your contributions meet quality standards.
 
-## 📋 Table of Contents
+## Table of Contents
 - [Overview](#overview)
 - [Getting Started with Tests](#getting-started-with-tests)
 - [Test Architecture](#test-architecture)
@@ -13,20 +13,20 @@ This comprehensive guide explains symlinkit's testing system, how to run tests, 
 
 ---
 
-## 🎯 Overview
+## Overview
 
 symlinkit includes a comprehensive test suite that ensures all functionality works correctly across different platforms. All tests are committed to the repository in the `tests/` directory.
 
 ### Key Principles
-- **🧪 Comprehensive Coverage** - Tests cover all major functionality and edge cases
-- **🔄 Cross-platform Support** - Tests work on Linux, macOS, and WSL
-- **⚡ Graceful Degradation** - Missing optional dependencies don't break the test suite
-- **📊 Clear Reporting** - Colored output with detailed pass/fail information
-- **✅ CI/CD Integration** - All tests run automatically on pull requests
+- **Comprehensive Coverage** - Tests cover all major functionality and edge cases
+- **Cross-platform Support** - Tests work on Linux, macOS, and WSL
+- **Graceful Degradation** - Missing optional dependencies don't break the test suite
+- **Clear Reporting** - Colored output with detailed pass/fail information
+- **CI/CD Integration** - All tests run automatically on pull requests
 
 ---
 
-## 🚀 Getting Started with Tests
+## Getting Started with Tests
 
 ### Quick Start
 ```bash
@@ -52,7 +52,7 @@ symlinkit includes a comprehensive test suite that ensures all functionality wor
 
 ---
 
-## 🏗️ Test Architecture
+## Test Architecture
 
 ### Test Files
 
@@ -123,7 +123,7 @@ TEST_DIR="/tmp/symlinkit_simple_test_$$"  # Unique per test run
 
 ---
 
-## ➕ Adding New Tests
+## Adding New Tests
 
 ### Step 1: Edit the Test File
 
@@ -207,7 +207,7 @@ main() {
 
 ---
 
-## 🧪 Test Categories
+## Test Categories
 
 ### 1. Core Functionality Tests
 **Location**: `simple_test.sh`
@@ -259,7 +259,7 @@ main() {
 
 ---
 
-## 📝 Best Practices
+## Best Practices
 
 ### Writing Effective Tests
 
@@ -339,7 +339,7 @@ fi
 
 ---
 
-## 🐛 Troubleshooting
+## Troubleshooting
 
 ### Common Issues
 
@@ -409,7 +409,7 @@ echo "Expected: '$expected'"
 
 ---
 
-## 🚀 Advanced Testing Scenarios
+## Advanced Testing Scenarios
 
 ### Testing Interactive Features
 ```bash
@@ -440,7 +440,7 @@ test_performance_basics() {
 
 ---
 
-## 📊 CI/CD Integration
+## CI/CD Integration
 
 All pull requests to symlinkit automatically run the test suite on both **Ubuntu** and **macOS** via GitHub Actions.
 

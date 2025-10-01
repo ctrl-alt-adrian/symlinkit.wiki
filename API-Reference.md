@@ -586,6 +586,54 @@ symlinkit --no-fzf --list
 
 ---
 
+### `--doctor`
+
+Check dependencies and show diagnostic report.
+
+**Syntax:**
+```bash
+symlinkit --doctor
+```
+
+**Behavior:**
+- Shows version and OS information
+- Checks for required utilities (realpath, find)
+- Checks for optional utilities (jq, fzf, tree)
+- Reports what functionality is guaranteed vs. best-effort
+- Provides installation instructions for missing dependencies
+
+**Output:**
+```
+🩺 symlinkit doctor report
+Version: 1.8.4
+OS: Linux+WSL
+
+Core utilities:
+  ✅ realpath found — path resolution working
+  ✅ find found — file discovery working
+
+Optional utilities:
+  ✅ jq found — JSON output is guaranteed valid
+  ✅ fzf found — interactive selection enabled
+  ⚠️  tree not found — falling back to flat symlink list
+
+Summary:
+  ⚠️  1 optional dependencies missing — core functionality works, some features degraded
+```
+
+**Use Cases:**
+- Verify installation
+- Debug issues
+- Check which features are available
+- Get installation instructions for missing tools
+
+**Example:**
+```bash
+symlinkit --doctor
+```
+
+---
+
 ## Utility Flags
 
 ### `-h` / `--help`
@@ -796,6 +844,7 @@ Standard behavior, all features available.
 - `--no-fzf`
 
 ### Utility
+- `--doctor`
 - `-h` / `--help`
 - `-v` / `--version`
 
@@ -909,6 +958,7 @@ ls -la PATH  # Check if it's a symlink
 | `--json` | - | JSON output | No |
 | `--fzf` | - | Force fzf | No |
 | `--no-fzf` | - | Disable fzf | No |
+| `--doctor` | - | Check dependencies | No |
 
 ---
 

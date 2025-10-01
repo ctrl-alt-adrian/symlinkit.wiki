@@ -2,7 +2,7 @@
 
 Welcome to symlinkit! We're excited that you want to contribute. This guide outlines our contribution process, requirements, and how to ensure your contributions meet our quality standards.
 
-## 🚨 **MANDATORY REQUIREMENT: ALL CONTRIBUTIONS MUST INCLUDE TESTS**
+## MANDATORY REQUIREMENT: ALL CONTRIBUTIONS MUST INCLUDE TESTS
 
 **NO PULL REQUESTS WILL BE APPROVED WITHOUT APPROPRIATE TESTS.**
 
@@ -10,7 +10,7 @@ This policy ensures symlinkit remains reliable, prevents regressions, and mainta
 
 ---
 
-## 📋 Table of Contents
+## Table of Contents
 - [Quick Start for Contributors](#quick-start-for-contributors)
 - [Contribution Types](#contribution-types)
 - [Development Workflow](#development-workflow)
@@ -21,7 +21,7 @@ This policy ensures symlinkit remains reliable, prevents regressions, and mainta
 
 ---
 
-## 🚀 Quick Start for Contributors
+## Quick Start for Contributors
 
 ### 1. Environment Setup
 ```bash
@@ -60,9 +60,9 @@ git checkout -b feature/your-feature-name
 
 ---
 
-## 🎯 Contribution Types
+## Contribution Types
 
-### 🐛 Bug Fixes
+### Bug Fixes
 **Test Requirements**:
 - ✅ Test that reproduces the original bug (should fail before fix)
 - ✅ Test that verifies the bug is fixed (should pass after fix)
@@ -84,7 +84,7 @@ test_bug_fix_issue_123() {
 }
 ```
 
-### ✨ New Features
+### New Features
 **Test Requirements**:
 - ✅ Basic functionality tests (happy path)
 - ✅ Edge case handling tests
@@ -113,21 +113,21 @@ test_sort_reverse_flag() {
 }
 ```
 
-### 🔧 Improvements & Refactoring
+### Improvements & Refactoring
 **Test Requirements**:
 - ✅ All existing tests must continue to pass
 - ✅ If behavior changes, update corresponding tests
 - ✅ Add performance tests if relevant
 - ✅ Add tests for new error conditions (if any)
 
-### 📚 Documentation
+### Documentation
 **Test Requirements**:
 - ✅ Verify examples in documentation actually work
 - ✅ Add tests for any new usage patterns documented
 
 ---
 
-## 🔄 Development Workflow
+## Development Workflow
 
 ### Step 1: Issue Discussion
 Before starting significant work:
@@ -195,7 +195,7 @@ git push origin feature/descriptive-name
 
 ---
 
-## 🧪 Testing Requirements (MANDATORY)
+## Testing Requirements (MANDATORY)
 
 ### Understanding the Test System
 
@@ -370,7 +370,7 @@ esac
 
 ---
 
-## 📏 Code Quality Standards
+## Code Quality Standards
 
 ### Bash Style Guidelines
 ```bash
@@ -419,7 +419,7 @@ select_directory() {
 
 ---
 
-## 📝 Pull Request Process
+## Pull Request Process
 
 ### Before Submitting
 
@@ -503,7 +503,7 @@ git push origin feature/your-feature
 
 ---
 
-## 🆘 Getting Help
+## Getting Help
 
 ### Resources
 - **[[Testing Framework]]** - Comprehensive testing guide
@@ -558,17 +558,17 @@ A: Focus on non-interactive aspects:
 
 ---
 
-## 🏆 Recognition
+## Recognition
 
 Contributors who follow these guidelines and provide comprehensive tests will be:
-- ✨ Acknowledged in CHANGELOG.md
-- 🎯 Fast-tracked for review
-- 🤝 Invited to review future PRs
-- 📈 Considered for maintainer status (for regular contributors)
+- Acknowledged in CHANGELOG.md
+- Fast-tracked for review
+- Invited to review future PRs
+- Considered for maintainer status (for regular contributors)
 
 ---
 
-## ⚠️ Final Reminder
+## Final Reminder
 
 **ALL CONTRIBUTIONS MUST INCLUDE TESTS. NO EXCEPTIONS.**
 
@@ -581,4 +581,4 @@ This policy exists to:
 
 If you're unsure about testing requirements, ask for help early rather than submitting without tests.
 
-**Thank you for contributing to symlinkit! 🚀**
+**Thank you for contributing to symlinkit!**
