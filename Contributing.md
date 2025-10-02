@@ -253,7 +253,7 @@ Before submitting:
 
 - [ ] Tests added for new functionality
 - [ ] All tests pass locally (`make test`)
-- [ ] `shellcheck symlinkit install.sh uninstall.sh tests/helpers.bash` passes
+- [ ] `shellcheck scripts/symlinkit scripts/install.sh scripts/uninstall.sh tests/helpers.bash` passes
 - [ ] Documentation updated (if needed)
 - [ ] Commit messages are clear
 - [ ] Branch is up to date with `main`
@@ -273,7 +273,7 @@ Brief description of what this PR does.
 ## Testing
 - [ ] Added tests for new functionality in tests/symlinkit.bats
 - [ ] All tests pass locally (make test)
-- [ ] shellcheck passes (symlinkit, install.sh, uninstall.sh, tests/helpers.bash)
+- [ ] shellcheck passes (scripts/symlinkit, scripts/install.sh, scripts/uninstall.sh, tests/helpers.bash)
 
 ## Documentation
 - [ ] README updated (if needed)
@@ -314,12 +314,12 @@ brew install shellcheck coreutils
 
 ```bash
 # 1. Make changes to symlinkit
-vim symlinkit
+vim scripts/symlinkit
 
 # 2. Run shellcheck
-shellcheck symlinkit
-shellcheck install.sh
-shellcheck uninstall.sh
+shellcheck scripts/symlinkit
+shellcheck scripts/install.sh
+shellcheck scripts/uninstall.sh
 shellcheck tests/helpers.bash
 
 # 3. Add/update tests
@@ -376,7 +376,7 @@ done < <(find . -type l)
 ✅ **Right**:
 ```bash
 # Run shellcheck
-shellcheck symlinkit install.sh uninstall.sh tests/helpers.bash
+shellcheck scripts/symlinkit scripts/install.sh scripts/uninstall.sh tests/helpers.bash
 
 # Run tests
 make test
