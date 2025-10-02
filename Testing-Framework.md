@@ -305,49 +305,6 @@ ls -la "$TEST_DIR"
 
 ---
 
-## Continuous Integration
-
-### GitHub Actions Workflow
-
-```yaml
-name: Tests
-on:
-  pull_request:
-    branches: [main]
-  push:
-    branches: [main]
-
-jobs:
-  test:
-    name: Test on ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Install dependencies (Ubuntu)
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y shellcheck
-
-      - name: Install dependencies (macOS)
-        if: runner.os == 'macOS'
-        run: |
-          brew install shellcheck coreutils
-
-      - name: Run shellcheck
-        run: shellcheck symlinkit
-
-      - name: Run test suite
-        run: ./tests/simple_test.sh
-```
-
----
-
 ## Test Guidelines Summary
 
 **Required for all contributions**:
