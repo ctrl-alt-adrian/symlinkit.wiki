@@ -9,10 +9,8 @@
 
 **Features & Functionality**
 
-  * [Interactive Selection](Interactive-Selection)
   * [Symlink Modes](Symlink-Modes)
   * [Inspection Tools](Inspection-Tools)
-  * [Advanced Features](Advanced-Features)
 
 **Development & Contributing**
 

@@ -1,6 +1,8 @@
 # Installation Guide
 
-This guide covers installing symlinkit on Linux, macOS, and WSL.
+This guide covers installing symlinkit 2.0 on Linux, macOS, and WSL.
+
+---
 
 ## Quick Install
 
@@ -10,243 +12,211 @@ This guide covers installing symlinkit on Linux, macOS, and WSL.
 curl -fsSL https://raw.githubusercontent.com/ctrl-alt-adrian/symlinkit/main/install.sh | bash
 ```
 
-### Manual Installation
-
-Optionally, you can clone the repository and install manually.
-
-**Local Installation:**
-
-Install symlinkit to your local `~/bin` directory:
-
-```bash
-git clone https://github.com/ctrl-alt-adrian/symlinkit.git
-cd symlinkit
-chmod +x symlinkit
-mkdir -p ~/bin
-cp symlinkit ~/bin/
-```
-
-Add `~/bin` to your PATH if not already included:
-
-```bash
-# For bash
-echo 'export PATH="$HOME/bin:$PATH"' >> ~/.bashrc
-source ~/.bashrc
-
-# For zsh
-echo 'export PATH="$HOME/bin:$PATH"' >> ~/.zshrc
-source ~/.zshrc
-```
-
-**System-Wide Installation:**
-
-Install for all users:
-
-```bash
-git clone https://github.com/ctrl-alt-adrian/symlinkit.git
-cd symlinkit
-chmod +x symlinkit
-sudo cp symlinkit /usr/local/bin/
-```
-
-### Verify Installation
-
-```bash
-symlinkit --version
-symlinkit --help
-```
+This script:
+- Downloads the latest version
+- Installs to `/usr/local/bin/`
+- Sets execute permissions
+- Verifies the installation
 
 ---
 
-## Platform-Specific Setup
+## Manual Installation
 
-### Linux
+### Linux / WSL
 
-Most Linux distributions include all required utilities by default.
-
-**Optional enhancements:**
 ```bash
-# Debian/Ubuntu
-sudo apt install fzf tree jq
+# Download symlinkit
+curl -o symlinkit https://raw.githubusercontent.com/ctrl-alt-adrian/symlinkit/main/symlinkit
 
-# Fedora/RHEL
-sudo dnf install fzf tree jq
+# Make executable
+chmod +x symlinkit
 
-# Arch Linux
-sudo pacman -S fzf tree jq
+# Move to system PATH
+sudo mv symlinkit /usr/local/bin/
 ```
 
 ### macOS
 
-macOS requires GNU utilities for full compatibility:
+macOS requires GNU coreutils for `grealpath`:
 
 ```bash
-# Install Homebrew if not already installed
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+# Install coreutils (provides grealpath)
+brew install coreutils
 
-# Install GNU utilities and optional tools
-brew install coreutils findutils tree jq fzf
-```
+# Download symlinkit
+curl -o symlinkit https://raw.githubusercontent.com/ctrl-alt-adrian/symlinkit/main/symlinkit
 
-**Why?** macOS uses BSD utilities by default, which have different behavior. The script automatically detects and uses GNU versions (`grealpath`, `gfind`) when available.
-
-### Windows Subsystem for Linux (WSL)
-
-WSL environments work like Linux with automatic Windows path handling:
-
-```bash
-# Same as Linux installation
-git clone https://github.com/ctrl-alt-adrian/symlinkit.git
-cd symlinkit
+# Make executable
 chmod +x symlinkit
-cp symlinkit ~/bin/
 
-# Install optional tools (Ubuntu/Debian)
-sudo apt install fzf tree jq
+# Move to system PATH
+sudo mv symlinkit /usr/local/bin/
 ```
-
-symlinkit automatically detects WSL and uses `wslpath` for Windows-style path conversion.
 
 ---
 
-## Installing the Man Page
-
-The man page provides comprehensive documentation:
+## Verify Installation
 
 ```bash
-cd symlinkit
-sudo cp man/symlinkit.1 /usr/local/share/man/man1/
-sudo mandb /usr/local/share/man  # Update man database
-man symlinkit  # View the manual
+symlinkit --version
+```
+
+Expected output:
+```
+symlinkit 2.0.0 (Linux)
+symlinkit 2.0.0 (Darwin)
+symlinkit 2.0.0 (Linux+WSL)
 ```
 
 ---
 
-## Dependencies
+## Requirements
 
 ### Required
-- **Bash** - Version 4.0+ (usually pre-installed)
-- **realpath** - Path resolution (on macOS use `grealpath` via Homebrew)
 
-### Optional (Enhanced Features)
-- **fzf** - Interactive fuzzy selection (graceful fallback if missing)
-- **tree** - Visual tree representations
-- **jq** - Enhanced JSON formatting (built-in fallback available)
+**All Platforms:**
+- Bash 3.2 or higher (already included on Linux/macOS/WSL)
+- `realpath` utility (pre-installed on most Linux distributions)
 
-### Checking Dependencies
+**macOS Only:**
+- GNU `coreutils` via Homebrew (provides `grealpath`)
+  ```bash
+  brew install coreutils
+  ```
+
+### No Optional Dependencies
+
+symlinkit 2.0 has **zero optional dependencies**. Everything works out-of-the-box after installing the required tools above.
+
+---
+
+## Platform-Specific Notes
+
+### Linux
+
+Most Linux distributions include all required tools by default. Just download and run.
 
 ```bash
-# Check if fzf is available
-command -v fzf && echo "fzf: installed" || echo "fzf: not found"
+# Verify realpath is available
+which realpath
+# Output: /usr/bin/realpath
+```
 
-# Check if tree is available
-command -v tree && echo "tree: installed" || echo "tree: not found"
+### macOS
 
-# Check if jq is available
-command -v jq && echo "jq: installed" || echo "jq: not found"
+macOS uses BSD utilities by default, so you need GNU coreutils:
 
-# Check realpath (or grealpath on macOS)
-command -v realpath && echo "realpath: installed" || echo "realpath: not found"
-command -v grealpath && echo "grealpath: installed" || echo "grealpath: not found"
+```bash
+# Install coreutils
+brew install coreutils
+
+# Verify grealpath is available
+which grealpath
+# Output: /opt/homebrew/bin/grealpath (Apple Silicon)
+# Output: /usr/local/bin/grealpath (Intel)
+```
+
+### WSL (Windows Subsystem for Linux)
+
+WSL behaves like Linux and includes all required tools:
+
+```bash
+# WSL detection is automatic
+symlinkit --version
+# Output: symlinkit 2.0.0 (Linux+WSL)
 ```
 
 ---
 
-## Uninstalling
+## Alternative Installation Locations
 
-### Local Installation
+### User-Local Installation (No sudo)
 
 ```bash
-rm ~/bin/symlinkit
+# Install to ~/bin
+mkdir -p ~/bin
+curl -o ~/bin/symlinkit https://raw.githubusercontent.com/ctrl-alt-adrian/symlinkit/main/symlinkit
+chmod +x ~/bin/symlinkit
+
+# Add to PATH (if not already)
+echo 'export PATH="$HOME/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
 ```
 
 ### System-Wide Installation
 
 ```bash
-sudo rm /usr/local/bin/symlinkit
-sudo rm /usr/local/share/man/man1/symlinkit.1
-sudo mandb /usr/local/share/man
+# Install to /usr/local/bin (recommended)
+sudo curl -o /usr/local/bin/symlinkit https://raw.githubusercontent.com/ctrl-alt-adrian/symlinkit/main/symlinkit
+sudo chmod +x /usr/local/bin/symlinkit
 ```
 
 ---
 
-## Updating
+## Updating symlinkit
 
-### Manual Update
+To update to the latest version:
 
 ```bash
-cd symlinkit
-git pull origin main
-chmod +x symlinkit
-cp symlinkit ~/bin/  # or sudo cp symlinkit /usr/local/bin/
+# Using install script (easiest)
+curl -fsSL https://raw.githubusercontent.com/ctrl-alt-adrian/symlinkit/main/install.sh | bash
+
+# Or manually
+sudo curl -o /usr/local/bin/symlinkit https://raw.githubusercontent.com/ctrl-alt-adrian/symlinkit/main/symlinkit
+sudo chmod +x /usr/local/bin/symlinkit
 ```
 
-### Update Man Page
+---
+
+## Uninstallation
 
 ```bash
-sudo cp man/symlinkit.1 /usr/local/share/man/man1/
-sudo mandb /usr/local/share/man
+# Remove symlinkit
+sudo rm /usr/local/bin/symlinkit
+
+# macOS: Optional - remove coreutils if not needed
+brew uninstall coreutils
 ```
 
 ---
 
 ## Troubleshooting
 
-### "command not found: symlinkit"
+### "realpath: command not found" (Linux)
 
-**Issue**: Shell can't find the symlinkit executable.
+Install `coreutils`:
 
-**Solution**:
 ```bash
-# Check if ~/bin is in your PATH
-echo $PATH | grep "$HOME/bin"
+# Debian/Ubuntu
+sudo apt install coreutils
 
-# If not, add it
-echo 'export PATH="$HOME/bin:$PATH"' >> ~/.bashrc  # or ~/.zshrc
-source ~/.bashrc  # or source ~/.zshrc
+# RHEL/CentOS/Fedora
+sudo yum install coreutils
+
+# Arch
+sudo pacman -S coreutils
 ```
 
-### macOS: "realpath: command not found"
+### "grealpath: command not found" (macOS)
 
-**Issue**: macOS doesn't have `realpath` by default.
+Install GNU coreutils:
 
-**Solution**:
 ```bash
 brew install coreutils
-# This installs grealpath, which symlinkit auto-detects
 ```
 
 ### Permission Denied
 
-**Issue**: Script isn't executable.
+Ensure symlinkit is executable:
 
-**Solution**:
 ```bash
-chmod +x ~/bin/symlinkit
-```
-
-### fzf Not Working
-
-**Issue**: fzf commands fail.
-
-**Solution**: Either install fzf or use `--no-fzf` flag:
-```bash
-# Install fzf
-# Linux: sudo apt install fzf (or equivalent)
-# macOS: brew install fzf
-
-# Or disable fzf
-symlinkit --no-fzf --list
+chmod +x /usr/local/bin/symlinkit
 ```
 
 ---
 
 ## Next Steps
 
-- [[Quick Start]] - Get started with symlinkit in 5 minutes
-- [[Usage Examples]] - See common workflows and use cases
-- [[Interactive Selection]] - Learn about fzf integration
-
----
-
-**Need help?** [Report an issue](https://github.com/ctrl-alt-adrian/symlinkit/issues) or check the [[Home]] page.
+- **[[Quick Start]]** - Create your first symlinks
+- **[[Usage Examples]]** - Common use cases
+- **[[Symlink Modes]]** - Understand CRUD operations

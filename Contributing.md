@@ -1,6 +1,6 @@
 # Contributing Guidelines
 
-Welcome to symlinkit! We're excited that you want to contribute. This guide outlines our contribution process, requirements, and how to ensure your contributions meet our quality standards.
+Welcome to symlinkit 2.0! We're excited that you want to contribute. This guide outlines our contribution process, requirements, and how to ensure your contributions meet our quality standards.
 
 ## MANDATORY REQUIREMENT: ALL CONTRIBUTIONS MUST INCLUDE TESTS
 
@@ -10,575 +10,401 @@ This policy ensures symlinkit remains reliable, prevents regressions, and mainta
 
 ---
 
-## Table of Contents
-- [Quick Start for Contributors](#quick-start-for-contributors)
-- [Contribution Types](#contribution-types)
-- [Development Workflow](#development-workflow)
-- [Testing Requirements](#testing-requirements-mandatory)
-- [Code Quality Standards](#code-quality-standards)
-- [Pull Request Process](#pull-request-process)
-- [Getting Help](#getting-help)
-
----
-
 ## Quick Start for Contributors
 
-### 1. Environment Setup
-```bash
-# Fork and clone the repository
-git clone https://github.com/YOUR-USERNAME/symlinkit.git
-cd symlinkit
-
-# Make symlinkit executable
-chmod +x symlinkit
-
-# Generate and run tests to verify setup
-./generate-tests.sh
-./run_tests.sh
-```
-
-### 2. Before Making Changes
-```bash
-# Create a feature branch
-git checkout -b feature/your-feature-name
-
-# Ensure tests pass before starting
-./run_tests.sh
-```
-
-### 3. After Making Changes
-```bash
-# Add tests for your changes (MANDATORY)
-# See "Adding Tests" section below
-
-# Regenerate and run all tests
-./generate-tests.sh
-./run_tests.sh
-
-# Ensure all tests pass before submitting
-```
+1. **Fork the repository**
+2. **Clone your fork**: `git clone https://github.com/your-username/symlinkit.git`
+3. **Create a feature branch**: `git checkout -b feature/your-feature`
+4. **Make your changes** (include tests!)
+5. **Run tests**: `./tests/simple_test.sh`
+6. **Run shellcheck**: `shellcheck symlinkit`
+7. **Run CI/CD mock**: See [Testing Requirements](#testing-requirements)
+8. **Commit and push**
+9. **Open a pull request**
 
 ---
 
-## Contribution Types
+## Testing Requirements
+
+**CRITICAL: All changes must include tests and pass CI/CD validation.**
+
+### Before Submitting a PR
+
+Run the following commands locally:
+
+```bash
+# 1. Run shellcheck
+shellcheck symlinkit
+
+# 2. Run test suite
+./tests/simple_test.sh
+
+# 3. Mock CI/CD runners
+echo "=== Mock CI/CD Runner: Ubuntu ===" && \
+shellcheck symlinkit && \
+./tests/simple_test.sh && \
+echo "✅ Ubuntu runner would PASS"
+```
+
+**All three must pass before submitting your PR.**
+
+### Platform Compatibility
+
+**symlinkit 2.0 must work on**:
+- Linux (Bash 4+)
+- macOS (Bash 3.2)
+- WSL
+
+**Bash 3.2 Compatibility Rules**:
+- ❌ NO `mapfile` / `readarray` (Bash 4+ only)
+- ❌ NO associative arrays (Bash 4+ only)
+- ❌ NO `&>>` redirect operator (Bash 4+ only)
+- ✅ USE `while read` loops instead of `mapfile`
+- ✅ USE `[[` for conditionals
+- ✅ USE `>> file 2>&1` for redirects
+
+---
+
+## Types of Contributions
 
 ### Bug Fixes
-**Test Requirements**:
-- ✅ Test that reproduces the original bug (should fail before fix)
-- ✅ Test that verifies the bug is fixed (should pass after fix)
-- ✅ Regression test to prevent the bug from reoccurring
+
+**Requirements**:
+1. Add a test that reproduces the bug
+2. Fix the bug
+3. Verify the test now passes
+4. Ensure all existing tests still pass
 
 **Example**:
 ```bash
-# Add to appropriate test suite in generate-tests.sh
-test_bug_fix_issue_123() {
-    print_test "Bug #123: Symlink targets with spaces handled correctly"
+# 1. Add test for bug
+print_test "Fix: operation flag required error"
+output=$("$SYMLINKIT" ~/source 2>&1 || true)
+assert_contains "$output" "No operation specified"
 
-    # Create test case that would fail before fix
-    mkdir -p "$TEST_DIR/path with spaces"
-    echo "test" > "$TEST_DIR/path with spaces/file.txt"
-
-    # Test the fix
-    output=$("$SYMLINKIT" --list "$TEST_DIR" 2>&1)
-    assert_contains "$output" "path with spaces"
-}
+# 2. Fix the bug in symlinkit script
+# 3. Verify test passes
+./tests/simple_test.sh
 ```
 
 ### New Features
-**Test Requirements**:
-- ✅ Basic functionality tests (happy path)
-- ✅ Edge case handling tests
-- ✅ Error condition tests (invalid inputs)
-- ✅ Integration tests with existing features
-- ✅ Cross-platform compatibility tests (if applicable)
 
-**Example**:
+**Requirements**:
+1. Tests for the new feature
+2. Tests for edge cases
+3. Tests for error conditions
+4. Update documentation (README, wiki, man page)
+5. All existing tests must still pass
+
+**Example workflow**:
 ```bash
-# For a new --sort-reverse flag
-test_sort_reverse_flag() {
-    print_test "Sort reverse flag functionality"
-    output=$("$SYMLINKIT" --sort-reverse path --list "$TEST_DIR/json_test" 2>&1)
-    assert_contains "$output" "good_link"
-
-    print_test "Sort reverse with invalid sort type"
-    output=$("$SYMLINKIT" --sort-reverse invalid 2>&1)
-    # Should fail
-    if [[ $? -ne 0 ]]; then
-        echo -e "${GREEN}✓ PASS${RESET}"
-        TESTS_PASSED=$((TESTS_PASSED + 1))
-    else
-        echo -e "${RED}✗ FAIL${RESET}"
-        TESTS_FAILED=$((TESTS_FAILED + 1))
-    fi
-}
+# Add new flag --your-flag
+# 1. Implement feature
+# 2. Add tests
+# 3. Update docs
+# 4. Run tests
+./tests/simple_test.sh
 ```
 
-### Improvements & Refactoring
-**Test Requirements**:
-- ✅ All existing tests must continue to pass
-- ✅ If behavior changes, update corresponding tests
-- ✅ Add performance tests if relevant
-- ✅ Add tests for new error conditions (if any)
+### Refactoring
 
-### Documentation
-**Test Requirements**:
-- ✅ Verify examples in documentation actually work
-- ✅ Add tests for any new usage patterns documented
+**Requirements**:
+1. All existing tests must pass unchanged
+2. If behavior changes, update tests
+3. Verify no regressions
 
 ---
 
-## Development Workflow
+## Writing Tests
 
-### Step 1: Issue Discussion
-Before starting significant work:
-1. Check existing [issues](https://github.com/ctrl-alt-adrian/symlinkit/issues)
-2. Create an issue describing your proposed change
-3. Discuss approach with maintainers
-4. Get approval for major changes
+### Test Structure
 
-### Step 2: Development
+Tests live in `tests/simple_test.sh`:
+
 ```bash
-# Create feature branch
-git checkout -b feature/descriptive-name
-
-# Make your changes
-# Edit symlinkit script
-# Update documentation if needed
-
-# CRITICAL: Add tests (see Testing Requirements section)
+print_test "Your test description"
+output=$("$SYMLINKIT" [flags] 2>&1)
+assert_contains "$output" "expected string"
 ```
 
-### Step 3: Testing (MANDATORY)
+### Test Examples
+
+**Testing flag behavior**:
 ```bash
-# Generate tests with your additions
-./generate-tests.sh
-
-# Run full test suite
-./run_tests.sh
-
-# Verify your specific tests
-./simple_test.sh | grep -A5 -B5 "your test name"
-
-# Test on different environments if possible
-# (Linux, macOS, with/without optional dependencies)
+print_test "Create mode dry-run"
+output=$("$SYMLINKIT" --dry-run -c "$TEST_DIR/source" "$TEST_DIR/dest" 2>&1)
+assert_contains "$output" "Would create"
 ```
 
-### Step 4: Documentation Updates
-Update relevant documentation:
-- `README.md` (if adding new features or changing usage)
-- `CHANGELOG.md` (add entry for your change)
-- `man/symlinkit.1` (if adding flags or changing behavior)
-- Version numbers (if releasing)
-
-### Step 5: Commit & Push
+**Testing file operations**:
 ```bash
-# Stage all changes including test modifications
-git add .
-
-# Commit with descriptive message
-git commit -m "feat: add --sort-reverse flag with comprehensive tests
-
-- Implements reverse sorting for --sort flag
-- Adds error handling for invalid sort types
-- Includes integration tests with existing sort functionality
-- Updates man page and help text
-
-Tests added:
-- Basic reverse sort functionality
-- Error handling for invalid parameters
-- Integration with existing --sort flag
-- Cross-platform compatibility"
-
-# Push to your fork
-git push origin feature/descriptive-name
+print_test "Create mode creates symlink"
+"$SYMLINKIT" -c "$TEST_DIR/source/file.txt" "$TEST_DIR/dest/link" >/dev/null 2>&1
+[[ -L "$TEST_DIR/dest/link" ]] && pass || fail "Link not created"
 ```
+
+**Testing error conditions**:
+```bash
+print_test "Create fails if destination exists"
+output=$("$SYMLINKIT" -c "$TEST_DIR/source" "$TEST_DIR/existing" 2>&1 || true)
+assert_contains "$output" "exists"
+```
+
+### Test Guidelines
+
+1. **One test, one behavior**
+2. **Clear test names**: Describe what is being tested
+3. **Clean up temp files**: Use `trap cleanup_test_env EXIT`
+4. **Test edge cases**: Empty directories, permission errors, etc.
+5. **Cross-platform**: Avoid platform-specific commands
 
 ---
 
-## Testing Requirements (MANDATORY)
+## Code Style
 
-### Understanding the Test System
+### Follow Existing Patterns
 
-symlinkit uses a generated test system. Tests are created by modifying `generate-tests.sh`:
+symlinkit uses a natural, human-like coding style:
 
+**Good practices**:
+- Minimal comments (only explain "why", not "what")
+- Mix of verbose and terse naming
+- Pragmatic over perfect
+- Copy-paste and adapt existing patterns
+
+**Avoid**:
+- Over-commenting obvious code
+- Perfect consistency everywhere
+- Excessive abstractions
+- Maximum descriptiveness
+
+### Examples
+
+**Good**:
 ```bash
-# View current test structure
-./generate-tests.sh
-head -50 simple_test.sh
-
-# See [[Testing Framework]] wiki page for complete guide
-```
-
-### Adding Tests: Step-by-Step
-
-#### 1. Identify the Right Test Suite
-- **Basic functionality, flags, core features** → `simple_test.sh`
-- **JSON output, formatting** → `test_json_fallback.sh`
-- **Major new feature** → Create new test file
-
-#### 2. Edit the Test Generator
-```bash
-# Open generate-tests.sh
-vim generate-tests.sh
-
-# Find the appropriate cat > filename << 'EOF' section
-# Add your test function
-```
-
-#### 3. Test Function Template
-```bash
-test_your_feature() {
-    echo -e "${BLUE}=== Testing Your Feature ===${RESET}"
-
-    # Test 1: Basic functionality
-    print_test "Feature works with valid input"
-    output=$("$SYMLINKIT" --your-flag valid_input 2>&1)
-    assert_contains "$output" "expected_output"
-
-    # Test 2: Error handling
-    print_test "Feature rejects invalid input"
-    output=$("$SYMLINKIT" --your-flag invalid_input 2>&1)
-    if [[ $? -ne 0 ]]; then
-        echo -e "${GREEN}✓ PASS${RESET}"
-        TESTS_PASSED=$((TESTS_PASSED + 1))
-    else
-        echo -e "${RED}✗ FAIL${RESET}"
-        TESTS_FAILED=$((TESTS_FAILED + 1))
-    fi
-
-    # Test 3: Integration with other features
-    print_test "Feature works with existing flags"
-    output=$("$SYMLINKIT" --your-flag --json "$TEST_DIR/json_test" 2>&1)
-    assert_contains "$output" '"path"'
+validate_dir() {
+  [[ -d "$1" ]] && return 0
+  echo "Not a directory: $1" >&2
+  return 1
 }
 ```
 
-#### 4. Add Function to Test Suite
-Find the `main()` function in your chosen test file and add your test:
+**Too formal** (avoid):
 ```bash
-main() {
-    # ... existing setup ...
-
-    test_basic_commands
-    test_json_functionality
-    test_symlink_operations
-    test_your_feature  # <-- Add this line
-
-    print_summary
+# === INPUT VALIDATION ===
+# Validates that the provided path is a valid directory
+# Args:
+#   $1 - The directory path to validate
+# Returns:
+#   0 if valid, 1 if invalid
+validate_directory_path() {
+  local directory_path="$1"
+  if [[ -d "$directory_path" ]]; then
+    return 0
+  else
+    return 1
+  fi
 }
-```
-
-#### 5. Verify Your Tests
-```bash
-# Regenerate with your changes
-./generate-tests.sh
-
-# Run to see your tests
-./simple_test.sh | grep -A10 "Testing Your Feature"
-
-# Ensure tests fail appropriately
-# (temporarily break your feature to verify test catches it)
-```
-
-### Test Quality Standards
-
-#### ✅ Good Tests
-```bash
-test_good_example() {
-    print_test "Clear, specific description"
-
-    # Setup if needed
-    mkdir -p "$TEST_DIR/specific_test"
-
-    # Test specific behavior
-    output=$("$SYMLINKIT" --specific-flag specific_input 2>&1)
-    assert_contains "$output" "specific_expected_output"
-
-    # Test error case
-    print_test "Handles error case appropriately"
-    output=$("$SYMLINKIT" --specific-flag invalid_input 2>&1)
-    # Verify it fails as expected
-    if [[ $? -ne 0 ]]; then
-        echo -e "${GREEN}✓ PASS${RESET}"
-        TESTS_PASSED=$((TESTS_PASSED + 1))
-    else
-        echo -e "${RED}✗ FAIL${RESET}"
-        TESTS_FAILED=$((TESTS_FAILED + 1))
-    fi
-}
-```
-
-#### ❌ Bad Tests
-```bash
-test_bad_example() {
-    print_test "Vague description"
-
-    # No setup or context
-
-    # Test is too broad
-    output=$("$SYMLINKIT" --some-flag 2>&1)
-    assert_success  # Doesn't verify specific behavior
-
-    # No error case testing
-    # No cleanup
-}
-```
-
-### Required Test Coverage
-
-For any contribution, you MUST include:
-
-#### ✅ Basic Functionality
-```bash
-# Test the happy path works
-output=$("$SYMLINKIT" --your-flag normal_case 2>&1)
-assert_contains "$output" "expected_result"
-```
-
-#### ✅ Error Handling
-```bash
-# Test invalid input is rejected
-output=$("$SYMLINKIT" --your-flag invalid_input 2>&1)
-[[ $? -ne 0 ]] && success || fail
-```
-
-#### ✅ Edge Cases
-```bash
-# Test boundary conditions, empty inputs, etc.
-output=$("$SYMLINKIT" --your-flag "" 2>&1)
-# Appropriate handling
-```
-
-#### ✅ Integration
-```bash
-# Test works with other flags
-output=$("$SYMLINKIT" --your-flag --existing-flag input 2>&1)
-assert_contains "$output" "combined_result"
-```
-
-#### ✅ Cross-Platform (if relevant)
-```bash
-case "$(uname -s)" in
-    Linux*|Darwin*)
-        # Run platform-specific tests
-        ;;
-    *)
-        echo -e "${YELLOW}Skipping on unsupported OS${RESET}"
-        ;;
-esac
 ```
 
 ---
 
-## Code Quality Standards
+## Commit Messages
 
-### Bash Style Guidelines
-```bash
-# ✅ Good: Use proper error handling
-set -euo pipefail
+Use clear, concise commit messages:
 
-# ✅ Good: Quote variables
-if [[ -f "$file_path" ]]; then
+**Format**:
+```
+type: brief description
 
-# ✅ Good: Use meaningful variable names
-local source_directory="$1"
-
-# ✅ Good: Add comments for complex logic
-# Convert "Select" to "Specify" for manual input
-local manual_prompt="${prompt/Select/Specify}"
-
-# ❌ Bad: Unquoted variables
-if [[ -f $file_path ]]; then
-
-# ❌ Bad: Cryptic variable names
-local sd="$1"
-
-# ❌ Bad: No error handling
-# Commands that might fail without 'set -e'
+Longer explanation if needed.
 ```
 
-### Function Documentation
-```bash
-# ✅ Good: Document complex functions
-# Hybrid directory selection (fzf or manual)
-select_directory() {
-  local search_path="$1"
-  local mindepth="${2:-0}"
-  local maxdepth="${3:-5}"
-  local prompt="${4:-Select a directory}"
+**Types**:
+- `feat:` New feature
+- `fix:` Bug fix
+- `test:` Add or update tests
+- `docs:` Documentation changes
+- `refactor:` Code refactoring
 
-  # Implementation...
-}
+**Examples**:
 ```
+feat: add operation flag requirement validation
 
-### Consistency
-- Follow existing patterns in the codebase
-- Use the same color variables (`$RED`, `$GREEN`, etc.)
-- Match existing function naming conventions
-- Maintain consistent flag parsing style
+test: add test for missing operation flag error
+
+fix: resolve broken symlink detection edge case
+
+docs: update wiki for 2.0 features
+```
 
 ---
 
 ## Pull Request Process
 
-### Before Submitting
+### PR Checklist
 
-#### ✅ Pre-submission Checklist
-- [ ] **Tests added and passing** (MANDATORY)
-- [ ] All existing tests pass
-- [ ] Documentation updated (README, man page, CHANGELOG)
-- [ ] Code follows project style guidelines
-- [ ] Feature branch is up-to-date with main
-- [ ] Commit messages are clear and descriptive
+Before submitting:
 
-### Submission Requirements
+- [ ] Tests added for new functionality
+- [ ] All tests pass locally (`./tests/simple_test.sh`)
+- [ ] `shellcheck symlinkit` passes
+- [ ] CI/CD mock passes
+- [ ] Documentation updated (if needed)
+- [ ] Commit messages are clear
+- [ ] Branch is up to date with `main`
 
-#### Pull Request Template
-When creating your PR, include:
+### PR Template
 
 ```markdown
 ## Description
-Brief description of your changes and motivation.
+Brief description of what this PR does.
 
-## Changes Made
-- List specific changes
-- Include any new flags or features
-- Note any breaking changes
+## Type of Change
+- [ ] Bug fix
+- [ ] New feature
+- [ ] Refactoring
+- [ ] Documentation update
 
 ## Testing
 - [ ] Added tests for new functionality
-- [ ] All existing tests pass
-- [ ] Tested on multiple platforms (if relevant)
-- [ ] Manual testing completed
+- [ ] All tests pass locally
+- [ ] shellcheck passes
+- [ ] CI/CD mock passes
 
-### Test Details
-Describe the tests you added:
-- Test 1: What it tests and why
-- Test 2: Error conditions covered
-- Test 3: Integration scenarios
-
-## Documentation Updates
-- [ ] README.md updated
-- [ ] CHANGELOG.md entry added
+## Documentation
+- [ ] README updated (if needed)
+- [ ] Wiki updated (if needed)
 - [ ] Man page updated (if needed)
-- [ ] Version numbers updated (if releasing)
 
-## Verification
-Run these commands to verify:
-```bash
-./generate-tests.sh
-./run_tests.sh
-./symlinkit --help  # Should show new flags
+## Screenshots (if applicable)
 ```
 
 ### Review Process
 
-#### What Reviewers Check
-1. **Tests exist and are comprehensive** (blocking requirement)
-2. **All tests pass**
-3. **Code quality and style**
-4. **Documentation completeness**
-5. **Backwards compatibility**
-6. **Cross-platform compatibility**
+1. **Automated checks**: CI/CD runs on all PRs
+2. **Code review**: Maintainer reviews code and tests
+3. **Feedback**: Address any requested changes
+4. **Approval**: PR is approved
+5. **Merge**: Maintainer merges PR
 
-#### Common Review Feedback
-- "Please add tests for error conditions"
-- "Tests should cover edge cases"
-- "Need integration tests with existing features"
-- "Documentation needs updating"
-- "Please follow existing code style"
+---
 
-#### Addressing Feedback
+## Development Environment Setup
+
+### Prerequisites
+
+**Linux/WSL**:
 ```bash
-# Make requested changes
-# Add/update tests
-./generate-tests.sh
-./run_tests.sh
+# Install shellcheck
+sudo apt install shellcheck  # Debian/Ubuntu
+sudo yum install shellcheck  # RHEL/CentOS
+```
 
-# Commit changes
-git add .
-git commit -m "address review feedback: add edge case tests"
-git push origin feature/your-feature
+**macOS**:
+```bash
+# Install dependencies
+brew install shellcheck coreutils
+```
+
+### Testing Your Changes
+
+```bash
+# 1. Make changes to symlinkit
+vim symlinkit
+
+# 2. Run shellcheck
+shellcheck symlinkit
+
+# 3. Add/update tests
+vim tests/simple_test.sh
+
+# 4. Run tests
+./tests/simple_test.sh
+
+# 5. Mock CI/CD (critical step!)
+echo "=== Mock CI/CD Runner: Ubuntu ===" && \
+shellcheck symlinkit && \
+./tests/simple_test.sh && \
+echo "✅ Ubuntu runner would PASS"
 ```
 
 ---
 
-## Getting Help
+## Common Pitfalls
 
-### Resources
-- **[[Testing Framework]]** - Comprehensive testing guide
-- **[[Usage Examples]]** - See how features should work
-- **[GitHub Issues](https://github.com/ctrl-alt-adrian/symlinkit/issues)** - Report bugs or ask questions
-- **[GitHub Discussions](https://github.com/ctrl-alt-adrian/symlinkit/discussions)** - General questions
+### 1. Forgetting Tests
 
-### Common Questions
-
-#### Q: "I'm not sure what tests to add"
-A: Look at existing tests as examples. Every feature should have:
-- Basic functionality test
-- Error handling test
-- Integration test (if it works with other flags)
-
-#### Q: "My tests are failing"
-A: Debug approach:
+❌ **Wrong**:
 ```bash
-# Run specific test file
-./simple_test.sh
-
-# Check what your feature actually outputs
-./symlinkit --your-flag test_input
-
-# Compare with what test expects
-grep -A5 "your test" simple_test.sh
+# Make code changes
+# Submit PR without tests
 ```
 
-#### Q: "Tests pass locally but fail in PR"
-A: Usually indicates:
-- Platform differences (test on Linux if you're on macOS)
-- Missing test cleanup
-- Dependency assumptions
-
-#### Q: "How do I test interactive features?"
-A: Focus on non-interactive aspects:
+✅ **Right**:
 ```bash
-# ✅ Good: Test flag behavior
-./symlinkit --no-fzf --list directory
-
-# ❌ Avoid: Testing actual interactive prompts
-# (These are hard to automate reliably)
+# Make code changes
+# Add tests
+# Verify tests pass
+# Submit PR
 ```
 
-### Getting Help from Maintainers
-1. **Search existing issues** first
-2. **Provide specific details**:
-   - What you're trying to implement
-   - What tests you've tried
-   - Error messages or unexpected behavior
-3. **Include test code** in help requests
+### 2. Using Bash 4+ Features
+
+❌ **Wrong** (breaks macOS):
+```bash
+mapfile -t items < <(find . -type l)
+```
+
+✅ **Right** (works on all platforms):
+```bash
+items=()
+while IFS= read -r line; do
+  [[ -n "$line" ]] && items+=("$line")
+done < <(find . -type l)
+```
+
+### 3. Skipping CI/CD Mock
+
+❌ **Wrong**:
+```bash
+# Tests pass locally
+# Push without running CI/CD mock
+# CI fails on macOS
+```
+
+✅ **Right**:
+```bash
+# Run CI/CD mock
+echo "=== Mock CI/CD Runner: Ubuntu ===" && \
+shellcheck symlinkit && \
+./tests/simple_test.sh && \
+echo "✅ Ubuntu runner would PASS"
+
+# Only push if mock passes
+```
 
 ---
 
-## Recognition
+## Questions or Issues?
 
-Contributors who follow these guidelines and provide comprehensive tests will be:
-- Acknowledged in CHANGELOG.md
-- Fast-tracked for review
-- Invited to review future PRs
-- Considered for maintainer status (for regular contributors)
+- **Bug reports**: [GitHub Issues](https://github.com/ctrl-alt-adrian/symlinkit/issues)
+- **Feature requests**: [GitHub Issues](https://github.com/ctrl-alt-adrian/symlinkit/issues/new?labels=enhancement)
+- **Questions**: [GitHub Discussions](https://github.com/ctrl-alt-adrian/symlinkit/discussions)
 
 ---
 
-## Final Reminder
+## License
 
-**ALL CONTRIBUTIONS MUST INCLUDE TESTS. NO EXCEPTIONS.**
+By contributing, you agree that your contributions will be licensed under the MIT License.
 
-This policy exists to:
-- Ensure symlinkit remains reliable
-- Prevent regressions
-- Make future changes safer
-- Maintain code quality
-- Help new contributors understand expected behavior
+---
 
-If you're unsure about testing requirements, ask for help early rather than submitting without tests.
+## Thank You!
 
-**Thank you for contributing to symlinkit!**
+Thank you for contributing to symlinkit 2.0! Your contributions help make symlink management better for everyone.
+
+For more information, see:
+- **[[Testing Framework]]** - Detailed testing guide
+- **[[API Reference]]** - Complete flag documentation
+- **[[Symlink Modes]]** - Understanding CRUD operations

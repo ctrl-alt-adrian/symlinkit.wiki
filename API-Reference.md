@@ -1,6 +1,6 @@
 # API Reference
 
-Complete reference for all symlinkit flags, options, and commands.
+Complete reference for all symlinkit 2.0 flags, options, and commands.
 
 ---
 
@@ -14,685 +14,250 @@ symlinkit [FLAGS] [SOURCE] [DESTINATION]
 
 ## Operation Flags
 
-**Required** for creation and deletion operations.
+**Note**: Operation flags are mandatory for CRUD operations. Inspection tools (--list, --broken, --fix-broken) do not require operation flags.
 
-### `-c` (Create Mode)
+### `-c, --create`
 
-Create a new symlink safely (fails if destination path exists).
+Create a new symlink.
 
-**Syntax:**
+**Behavior**: Fails if destination already exists.
+
 ```bash
-symlinkit -c SOURCE DESTINATION
+symlinkit -c SOURCE DEST
 ```
 
-**Behavior:**
-- Checks if destination path already exists
-- Fails with helpful error if destination exists
-- Creates symlink only if destination path is free
-- Suggests `-o` or `-m` for existing destinations
-
-**Example:**
+**Example**:
 ```bash
-symlinkit -c ~/dotfiles/.vimrc ~/.vimrc
-# Result: ~/.vimrc → ~/dotfiles/.vimrc
+symlinkit -c ~/dotfiles/.bashrc ~/.bashrc
 ```
-
-**Error case:**
-```bash
-symlinkit -c ~/dotfiles/.vimrc ~/.vimrc
-# If ~/.vimrc exists:
-# ❌ Target already exists: /home/user/.vimrc
-#    Use -o to overwrite or -m to merge into existing target
-```
-
-**See:** [[Symlink Modes#Create Mode]]
 
 ---
 
-### `-o` (Overwrite Mode)
+### `-o, --overwrite`
 
-Replace existing file or directory at destination path with a symlink.
+Overwrite existing file/directory with symlink.
 
-**Syntax:**
+**Behavior**: Removes existing content and replaces with symlink.
+
+**⚠️ Warning**: Destructive operation. Use `--dry-run` first.
+
 ```bash
-symlinkit -o SOURCE DESTINATION
+symlinkit -o SOURCE DEST
 ```
 
-**Behavior:**
-- Removes existing file/directory at destination path
-- Creates symlink: `DESTINATION/basename(SOURCE) → SOURCE`
-- Single symlink result
-
-**Example:**
+**Example**:
 ```bash
+symlinkit --dry-run -o ~/dotfiles/.vimrc ~/.vimrc
 symlinkit -o ~/dotfiles/.vimrc ~/.vimrc
-# Result: ~/.vimrc → ~/dotfiles/.vimrc
 ```
-
-**See:** [[Symlink Modes#Overwrite Mode]]
 
 ---
 
-### `-m` (Merge Mode)
+### `-m, --merge`
 
 Recursively symlink directory contents.
 
-**Syntax:**
+**Behavior**: Traverses source directory and creates symlinks in destination. Prompts on conflicts.
+
 ```bash
-symlinkit -m SOURCE DESTINATION
+symlinkit -m SOURCE DEST
 ```
 
-**Behavior:**
-- Creates destination directory if needed
-- Symlinks each file individually
-- Preserves directory structure
-- Prompts on conflicts
-
-**Example:**
+**Example**:
 ```bash
-symlinkit -m ~/dotfiles/scripts ~/bin
-# Result: ~/bin/scripts/* → ~/dotfiles/scripts/*
+symlinkit -m ~/dotfiles/.config ~/.config
 ```
-
-**See:** [[Symlink Modes#Merge Mode]]
 
 ---
 
-### `-d` (Delete Mode)
+### `-d, --delete`
 
-Remove a symlink safely.
+Delete a symlink.
 
-**Syntax:**
+**Behavior**: Removes symlink without affecting target.
+
 ```bash
 symlinkit -d SYMLINK_PATH
 ```
 
-**Behavior:**
-- Validates SYMLINK_PATH is a symlink
-- Shows what the symlink points to
-- Removes symlink only (not what it points to)
-- Errors if not a symlink
-
-**Example:**
+**Example**:
 ```bash
-symlinkit -d ~/.vimrc
-# Output: ❌ Deleted: /home/user/.vimrc → /home/user/dotfiles/.vimrc
-```
-
-**See:** [[Symlink Modes#Delete Mode]]
-
----
-
-### `-r` / `--recursive` (Recursive Flag)
-
-Combine with operation flags for recursive operations.
-
-**Syntax:**
-```bash
-symlinkit -r [OPERATION] SOURCE DESTINATION
-symlinkit -[c|o|d]r SOURCE DESTINATION  # Flag chaining
-```
-
-**Can combine with:**
-- `-c` → Create recursive (equivalent to `-m` merge mode)
-- `-o` → Overwrite recursive with interactive prompts
-- `-d` → Delete recursive (interactively delete all symlinks in directory)
-
-**Example:**
-```bash
-# Traditional merge mode
-symlinkit -m ~/dotfiles/config ~/.config
-
-# Equivalent using recursive flag
-symlinkit -c -r ~/dotfiles/config ~/.config
-symlinkit -cr ~/dotfiles/config ~/.config  # Flag chaining
-
-# Overwrite recursive
-symlinkit -or ~/dotfiles/scripts ~/bin
-
-# Delete recursive
-symlinkit -dr ~/.config
-```
-
-**See:** [[Symlink Modes#Recursive Operations]]
-
----
-
-## Flag Chaining Shortcuts
-
-Combine operation flags with recursive mode using intuitive shortcuts.
-
-### `-cr` / `-rc` (Create Recursive)
-
-Equivalent to merge mode (`-m`).
-
-**Syntax:**
-```bash
-symlinkit -cr SOURCE DESTINATION
-symlinkit -rc SOURCE DESTINATION  # Both orders work
-```
-
-**Behavior:**
-- Links directory contents recursively
-- Prompts on conflicts: `[s]kip / [o]verwrite / [a]ll overwrite / [c]ancel`
-- Identical to `symlinkit -m SOURCE DESTINATION`
-
-**Example:**
-```bash
-symlinkit -cr ~/dotfiles/config ~/.config
+symlinkit -d ~/.config/nvim
 ```
 
 ---
 
-### `-or` / `-ro` (Overwrite Recursive)
+### `-r, --recursive`
 
-Recursively create symlinks with interactive conflict handling.
+Enable recursive mode for create, overwrite, or delete operations.
 
-**Syntax:**
+**Can be combined with**:
+- `-c` (create recursive = merge mode)
+- `-o` (overwrite recursive with prompts)
+- `-d` (delete all symlinks in directory)
+
+**Flag chaining supported**:
 ```bash
-symlinkit -or SOURCE DESTINATION
-symlinkit -ro SOURCE DESTINATION  # Both orders work
+symlinkit -cr SOURCE DEST  # Equivalent to -m
+symlinkit -or SOURCE DEST  # Recursive overwrite with prompts
+symlinkit -dr DIRECTORY    # Recursively delete symlinks
 ```
 
-**Behavior:**
-- Creates symlinks recursively
-- For each conflict, prompts: `[s]kip / [o]verwrite / [a]ll overwrite / [c]ancel`
-- Press `[a]` to overwrite all remaining conflicts
-
-**Example:**
+**Examples**:
 ```bash
-symlinkit -or ~/dotfiles/scripts ~/bin
+# Recursive create (same as -m)
+symlinkit -cr ~/dotfiles ~/.config
+
+# Recursive overwrite
+symlinkit -or ~/dotfiles ~/.config
+
+# Recursive delete
+symlinkit -dr ~/bin
 ```
-
----
-
-### `-dr` / `-rd` (Delete Recursive)
-
-Interactively delete all symlinks in a directory.
-
-**Syntax:**
-```bash
-symlinkit -dr DIRECTORY
-symlinkit -rd DIRECTORY  # Both orders work
-```
-
-**Behavior:**
-- Finds all symlinks in directory
-- For each symlink, prompts: `[d]elete / [a]ll delete / [s]kip / [q]uit`
-- Press `[a]` to delete all remaining symlinks
-- Only removes symlinks, never what they point to
-- Shows summary: deleted/skipped counts
-
-**Example:**
-```bash
-symlinkit -dr ~/.config
-
-# Output:
-# Found 3 symlink(s) in /home/user/.config
-# /home/user/.config/nvim → /home/user/dotfiles/nvim
-# [d]elete / [a]ll delete / [s]kip / [q]uit >
-```
-
-**With dry-run:**
-```bash
-symlinkit --dry-run -dr ~/test-links
-# Shows "Would delete (all)" without removing links
-```
-
-**See:** [[Symlink Modes#Recursive Operations]]
-
----
-
-## Preview Flags
-
-### `--dry-run`
-
-Preview operations without applying changes.
-
-**Syntax:**
-```bash
-symlinkit --dry-run [OPERATION] SOURCE DESTINATION
-```
-
-**Behavior:**
-- Shows what would happen
-- Conflicts default to "skip"
-- No filesystem changes
-- Displays summary
-
-**Example:**
-```bash
-symlinkit --dry-run -m ~/dotfiles ~/.config
-# Shows: Would link X, Would skip Y, Would overwrite Z
-```
-
-**Compatible with:** All operations
-
----
-
-### `--dry-run-overwrite`
-
-Preview with conflicts defaulting to overwrite.
-
-**Syntax:**
-```bash
-symlinkit --dry-run-overwrite -m SOURCE DESTINATION
-```
-
-**Behavior:**
-- Same as `--dry-run`
-- Conflicts default to "overwrite" instead of "skip"
-
-**Example:**
-```bash
-symlinkit --dry-run-overwrite -m ~/dotfiles ~/.config
-```
-
-**Compatible with:** Merge mode
 
 ---
 
 ## Inspection Flags
 
-**No operation flag required.**
+These flags do not require operation flags.
 
 ### `--list [DIR]`
 
-List all symlinks in directory.
+List all symlinks in a directory.
 
-**Syntax:**
+**Syntax**:
 ```bash
 symlinkit --list [DIRECTORY]
 ```
 
-**Parameters:**
-- `DIRECTORY` (optional) - Directory to scan. If omitted, uses interactive selection.
+**Behavior**: If DIRECTORY is omitted, prompts for input.
 
-**Output:**
-```
-📊 Found 3 symlinks in /home/user/.config
-/home/user/.config/nvim → /home/user/dotfiles/nvim
-/home/user/.config/tmux → /home/user/dotfiles/tmux
-```
-
-**Example:**
+**Example**:
 ```bash
-symlinkit --list ~/.config
-symlinkit --list  # Interactive
+symlinkit --list ~/
+symlinkit --list  # Prompts for directory
 ```
 
-**See:** [[Inspection Tools#List Mode]]
-
----
-
-### `--list-verbose [DIR]`
-
-List symlinks with detailed information (ls -l style).
-
-**Syntax:**
-```bash
-symlinkit --list-verbose [DIRECTORY]
+**Output**:
 ```
-
-**Output:**
-```
-lrwxrwxrwx 1 user user 29 Dec 10 10:30 /home/user/.config/nvim → ...
-```
-
-**Example:**
-```bash
-symlinkit --list-verbose ~/.config
+/home/user/.bashrc -> /home/user/dotfiles/.bashrc
+/home/user/.zshrc -> /home/user/dotfiles/.zshrc
+Found 2 symlinks in /home/user
 ```
 
 ---
 
 ### `--broken [DIR]`
 
-Find broken symlinks (pointing to non-existent paths).
+Find broken symlinks in a directory.
 
-**Syntax:**
+**Syntax**:
 ```bash
 symlinkit --broken [DIRECTORY]
 ```
 
-**Output:**
-```
-📊 Found 2 broken symlinks in /home/user/.config
-/home/user/.config/old → /home/user/removed/file
-```
+**Behavior**: If DIRECTORY is omitted, prompts for input.
 
-**Example:**
+**Example**:
 ```bash
-symlinkit --broken ~
-symlinkit --broken /usr/local/bin
+symlinkit --broken ~/
+symlinkit --broken  # Prompts for directory
 ```
 
-**See:** [[Inspection Tools#Broken Symlinks]]
+**Output**:
+```
+/home/user/.config/old -> /nonexistent/path (broken)
+Found 1 broken symlink in /home/user
+```
 
 ---
 
 ### `--fix-broken [DIR]`
 
-Interactively repair broken symlinks.
+Interactively fix broken symlinks.
 
-**Syntax:**
+**Syntax**:
 ```bash
 symlinkit --fix-broken [DIRECTORY]
 ```
 
-**Interactive prompts:**
-- `[d]elete` - Remove broken symlink
-- `[u]pdate` - Point to new path
-- `[s]kip` - Leave unchanged
+**Behavior**: For each broken symlink, prompts for action: delete, update, or skip.
 
-**Example:**
+**Example**:
 ```bash
-symlinkit --fix-broken ~/.config
+symlinkit --fix-broken ~/
+symlinkit --dry-run --fix-broken ~/  # Preview only
 ```
 
-**See:** [[Inspection Tools#Fix Broken Links]]
-
----
-
-### `--count-only [DIR]`
-
-Show only symlink count.
-
-**Syntax:**
-```bash
-symlinkit --count-only [DIRECTORY]
+**Interactive Prompt**:
 ```
-
-**Output:**
-```
-🔢 5 symlinks in /home/user/.config
-```
-
-**Example:**
-```bash
-symlinkit --count-only ~/.config
-```
-
-**See:** [[Inspection Tools#Count Only]]
-
----
-
-### `--tree [DIR]`
-
-Minimal tree view (symlinks only).
-
-**Syntax:**
-```bash
-symlinkit --tree [DIRECTORY]
-```
-
-**Requires:** `tree` utility
-
-**Example:**
-```bash
-symlinkit --tree ~/.config
-```
-
-**See:** [[Inspection Tools#Tree View]]
-
----
-
-### `--tree-verbose [DIR]`
-
-Tree view with permissions and details.
-
-**Syntax:**
-```bash
-symlinkit --tree-verbose [DIRECTORY]
-```
-
-**Example:**
-```bash
-symlinkit --tree-verbose ~/.config
-```
-
----
-
-## Modifier Flags
-
-### `--depth N`
-
-Limit search/tree depth.
-
-**Syntax:**
-```bash
-symlinkit --depth N [COMMAND]
-```
-
-**Parameters:**
-- `N` - Integer depth level (default: 3)
-
-**Affects:**
-- `--tree` / `--tree-verbose`
-- `--fix-broken`
-- All inspection commands
-
-**Example:**
-```bash
-symlinkit --depth 5 --list ~/.config
-symlinkit --depth 2 --tree /usr/local
-```
-
-**See:** [[Advanced Features#Depth Control]]
-
----
-
-### `--sort MODE`
-
-Sort results by path or target.
-
-**Syntax:**
-```bash
-symlinkit --sort [path|target] [COMMAND]
-```
-
-**Parameters:**
-- `path` - Sort by symlink path (default)
-- `target` - Sort by symlink target
-
-**Example:**
-```bash
-symlinkit --sort path --list ~/.config
-symlinkit --sort target --list ~/.config
-```
-
-**See:** [[Advanced Features#Sorting Output]]
-
----
-
-### `--json`
-
-Output in JSON format.
-
-**Syntax:**
-```bash
-symlinkit --json [COMMAND]
-```
-
-**Compatible with:**
-- `--list`
-- `--broken`
-- `--count-only`
-
-**Output format:**
-```json
-[
-  {"path": "/home/user/.config/nvim", "target": "/home/user/dotfiles/nvim"}
-]
-```
-
-**Example:**
-```bash
-symlinkit --json --list ~/.config
-symlinkit --json --broken ~
-```
-
-**Note:** Works with or without `jq` installed.
-
-**See:** [[Inspection Tools#JSON Output]]
-
----
-
-## Interactive Control Flags
-
-### `--fzf`
-
-Force fzf usage (error if not installed).
-
-**Syntax:**
-```bash
-symlinkit --fzf [COMMAND]
-```
-
-**Behavior:**
-- Requires fzf to be installed
-- Errors if fzf not found
-- Use in scripts requiring consistent UX
-
-**Example:**
-```bash
-symlinkit --fzf --list
-```
-
-**See:** [[Interactive Selection#Force fzf Usage]]
-
----
-
-### `--no-fzf`
-
-Disable fzf, use manual prompts only.
-
-**Syntax:**
-```bash
-symlinkit --no-fzf [COMMAND]
-```
-
-**Behavior:**
-- Forces text input prompts
-- Works even if fzf installed
-- Use for automation or minimal environments
-
-**Example:**
-```bash
-symlinkit --no-fzf --list
-```
-
-**See:** [[Interactive Selection#Force Manual Prompts]]
-
----
-
-### `--doctor`
-
-Check dependencies and show diagnostic report.
-
-**Syntax:**
-```bash
-symlinkit --doctor
-```
-
-**Behavior:**
-- Shows version and OS information
-- Checks for required utilities (realpath, find)
-- Checks for optional utilities (jq, fzf, tree)
-- Reports what functionality is guaranteed vs. best-effort
-- Provides installation instructions for missing dependencies
-
-**Output:**
-```
-🩺 symlinkit doctor report
-Version: 1.8.4
-OS: Linux+WSL
-
-Core utilities:
-  ✅ realpath found — path resolution working
-  ✅ find found — file discovery working
-
-Optional utilities:
-  ✅ jq found — JSON output is guaranteed valid
-  ✅ fzf found — interactive selection enabled
-  ⚠️  tree not found — falling back to flat symlink list
-
-Summary:
-  ⚠️  1 optional dependencies missing — core functionality works, some features degraded
-```
-
-**Use Cases:**
-- Verify installation
-- Debug issues
-- Check which features are available
-- Get installation instructions for missing tools
-
-**Example:**
-```bash
-symlinkit --doctor
+/home/user/.config/old -> /nonexistent (broken)
+[d]elete / [a]ll delete / [u]pdate / [s]kip >
 ```
 
 ---
 
 ## Utility Flags
 
-### `-h` / `--help`
+### `--dry-run`
+
+Preview actions without making changes.
+
+**Syntax**:
+```bash
+symlinkit --dry-run [OPERATION_FLAG] SOURCE DEST
+```
+
+**Works with**:
+- `-c, --create`
+- `-o, --overwrite`
+- `-m, --merge`
+- `-d, --delete`
+- `--fix-broken`
+
+**Example**:
+```bash
+symlinkit --dry-run -m ~/dotfiles ~/.config
+symlinkit --dry-run -o ~/source ~/dest
+symlinkit --dry-run --fix-broken ~/
+```
+
+**Output Examples**:
+```
+⚠️  Would create: ~/.bashrc -> ~/dotfiles/.bashrc
+✅ Would link: ~/.config/nvim
+⚠️  Would delete: ~/.config/old-link
+```
+
+---
+
+### `-h, --help`
 
 Show help message.
 
-**Syntax:**
+**Syntax**:
 ```bash
 symlinkit --help
-symlinkit -h
 ```
 
-**Output:** Complete flag reference and usage examples.
+**Output**: Displays usage information and all available flags.
 
 ---
 
-### `-v` / `--version`
+### `-v, --version`
 
 Show version and platform information.
 
-**Syntax:**
+**Syntax**:
 ```bash
 symlinkit --version
-symlinkit -v
 ```
 
-**Output:**
+**Output**:
 ```
-symlinkit 1.8.3 (Linux+WSL)
-```
-
----
-
-## Flag Combinations
-
-Powerful combinations for advanced workflows.
-
-### Preview + Tree
-
-```bash
-symlinkit --dry-run -m ~/dotfiles ~/.config --tree
-```
-
-### JSON + Sorting
-
-```bash
-symlinkit --json --sort target --list ~/.config
-```
-
-### Depth + Count
-
-```bash
-symlinkit --depth 2 --count-only /usr
-```
-
-### All Inspection Features
-
-```bash
-symlinkit --json --sort path --depth 5 --list ~/.config > report.json
+symlinkit 2.0.0 (Linux)
+symlinkit 2.0.0 (Darwin)
+symlinkit 2.0.0 (Linux+WSL)
 ```
 
 ---
@@ -701,57 +266,70 @@ symlinkit --json --sort path --depth 5 --list ~/.config > report.json
 
 ### SOURCE
 
-Source file or directory to symlink from.
+Path to the source file or directory to be symlinked.
 
-**Type:** File path (absolute or relative)
+**Optional if**: Operation prompts for input when omitted.
 
-**Usage:**
-- Required for `-c`, `-o` and `-m` modes
-- Not used in `-d` mode
-
-**Examples:**
+**Examples**:
 ```bash
-~/dotfiles/.vimrc
-/etc/configs
-./relative/path
+~/dotfiles/.bashrc
+/home/user/configs/nvim
+./local-file
 ```
 
 ---
 
 ### DESTINATION
 
-Destination directory for symlink creation.
+Path where the symlink should be created.
 
-**Type:** Directory path (absolute or relative)
+**Optional if**: Operation prompts for input when omitted.
 
-**Usage:**
-- Required for `-c`, `-o` and `-m` modes
-- Not used in `-d` mode
+**Behavior with directories**: If DEST is an existing directory, symlink is created inside it with source's basename.
 
-**Examples:**
+**Examples**:
 ```bash
-~/.config
-/opt/app
-.
+# DEST is file path
+symlinkit -c ~/dotfiles/.bashrc ~/.bashrc
+
+# DEST is directory (link created as ~/.config/nvim)
+symlinkit -c ~/dotfiles/nvim ~/.config/
 ```
 
 ---
 
-### DIRECTORY
+## Flag Combinations
 
-Directory to inspect (for inspection commands).
+### Valid Combinations
 
-**Type:** Directory path (absolute or relative)
-
-**Usage:**
-- Optional for all inspection commands
-- If omitted, uses interactive selection
-
-**Examples:**
 ```bash
-symlinkit --list ~/.config
-symlinkit --broken /usr/local/bin
-symlinkit --tree  # Interactive
+# Dry run with any operation
+symlinkit --dry-run -c SOURCE DEST
+symlinkit --dry-run -o SOURCE DEST
+symlinkit --dry-run -m SOURCE DEST
+symlinkit --dry-run -d SYMLINK
+symlinkit --dry-run --fix-broken DIR
+
+# Recursive operations
+symlinkit -cr SOURCE DEST  # -c + -r
+symlinkit -or SOURCE DEST  # -o + -r
+symlinkit -dr DIRECTORY    # -d + -r
+
+# Chained flags
+symlinkit -c -r SOURCE DEST  # Same as -cr
+```
+
+### Invalid Combinations
+
+```bash
+# ❌ Multiple operation flags
+symlinkit -c -o SOURCE DEST  # ERROR
+
+# ❌ No operation flag for CRUD operations
+symlinkit SOURCE DEST  # ERROR
+
+# ❌ Operation flag with inspection tools
+symlinkit -c --list ~/  # ERROR
 ```
 
 ---
@@ -763,224 +341,114 @@ symlinkit --tree  # Interactive
 | `0` | Success |
 | `1` | Error (invalid arguments, operation failed, user cancelled) |
 
-**Example usage:**
+---
+
+## Interactive Prompts
+
+### Source/Destination Prompts
+
+When SOURCE or DEST is omitted:
+```
+Enter source directory:
+Enter destination directory:
+```
+
+### Conflict Prompts (Merge Mode)
+
+```
+⚠️  Conflict: ~/.config/file.txt exists.
+[s]kip / [o]verwrite / [a]ll overwrite / [c]ancel >
+```
+
+Options:
+- `s` - Skip this file
+- `o` - Overwrite this file
+- `a` - Overwrite all remaining
+- `c` - Cancel operation
+
+### Delete Prompts (Recursive Delete)
+
+```
+~/.local/bin/script.sh -> ~/dotfiles/scripts/script.sh
+[d]elete / [a]ll delete / [s]kip / [q]uit >
+```
+
+Options:
+- `d` - Delete this symlink
+- `a` - Delete all remaining
+- `s` - Skip this symlink
+- `q` - Quit
+
+### Fix-Broken Prompts
+
+```
+/home/user/.config/old -> /nonexistent (broken)
+[d]elete / [a]ll delete / [u]pdate / [s]kip >
+```
+
+Options:
+- `d` - Delete this broken symlink
+- `a` - Delete all remaining broken symlinks
+- `u` - Update with new target path
+- `s` - Skip this symlink
+
+---
+
+## Environment
+
+### Platform Detection
+
+symlinkit auto-detects the operating system:
+- **Linux**: Uses `realpath`
+- **macOS**: Uses `grealpath` (via Homebrew coreutils)
+- **WSL**: Detected via `/proc/version`, uses `realpath`
+
+### Dependencies
+
+**Required**:
+- Bash 3.2+
+- `realpath` (Linux/WSL) or `grealpath` (macOS)
+
+**No optional dependencies**: All features work with required tools only.
+
+---
+
+## Examples by Use Case
+
+### Dotfiles Management
+
 ```bash
-if symlinkit -o ~/dotfiles/.vimrc ~/.vimrc; then
-  echo "Success"
-else
-  echo "Failed"
-fi
+# Link individual config
+symlinkit -o ~/dotfiles/.zshrc ~/.zshrc
+
+# Merge config directory
+symlinkit -m ~/dotfiles/.config ~/.config
+```
+
+### System Administration
+
+```bash
+# Find broken symlinks
+symlinkit --broken /usr/local/bin
+
+# Fix broken links
+symlinkit --fix-broken /usr/local/bin
+```
+
+### Development Workflows
+
+```bash
+# Link scripts directory
+symlinkit -m ~/project/bin ~/bin
+
+# Preview changes first
+symlinkit --dry-run -m ~/project/bin ~/bin
 ```
 
 ---
 
-## Environment Variables
+## See Also
 
-### FZF_DEFAULT_OPTS
-
-Customize fzf behavior globally.
-
-**Example:**
-```bash
-export FZF_DEFAULT_OPTS="--height 40% --reverse --border"
-```
-
-Affects symlinkit's fzf usage.
-
----
-
-## Platform-Specific Behavior
-
-### Linux
-
-Standard behavior, all features available.
-
-### macOS
-
-- Requires GNU utilities: `grealpath`, `gfind`
-- Automatically detected and used
-- Install via: `brew install coreutils findutils`
-
-### WSL (Windows Subsystem for Linux)
-
-- Automatic WSL detection
-- Windows path conversion via `wslpath`
-- Works with `/mnt/c/` paths
-
----
-
-## Flag Categories
-
-### Required for Operations
-- `-c` (create)
-- `-o` (overwrite)
-- `-m` (merge)
-- `-d` (delete)
-- `-r` / `--recursive` (recursive modifier)
-
-### Flag Chaining Shortcuts
-- `-cr` / `-rc` (create recursive)
-- `-or` / `-ro` (overwrite recursive)
-- `-dr` / `-rd` (delete recursive)
-
-### Preview/Safety
-- `--dry-run`
-- `--dry-run-overwrite`
-
-### Inspection
-- `--list` / `--list-verbose`
-- `--broken`
-- `--fix-broken`
-- `--count-only`
-- `--tree` / `--tree-verbose`
-
-### Modifiers
-- `--depth N`
-- `--sort [path|target]`
-- `--json`
-
-### Interactive Control
-- `--fzf`
-- `--no-fzf`
-
-### Utility
-- `--doctor`
-- `-h` / `--help`
-- `-v` / `--version`
-
----
-
-## Common Flag Patterns
-
-### Safe Preview
-```bash
-symlinkit --dry-run -c SOURCE DEST
-symlinkit --dry-run -o SOURCE DEST
-symlinkit --dry-run -m SOURCE DEST
-symlinkit --dry-run -dr DIR  # Preview recursive delete
-```
-
-### Flag Chaining
-```bash
-symlinkit -cr SOURCE DEST    # Create recursive
-symlinkit -or SOURCE DEST    # Overwrite recursive
-symlinkit -dr DIR            # Delete recursive
-```
-
-### Visual Feedback
-```bash
-symlinkit -o SOURCE DEST --tree
-symlinkit -cr SOURCE DEST --tree  # With flag chaining
-```
-
-### Automated Reporting
-```bash
-symlinkit --json --list DIR > report.json
-symlinkit --json --broken DIR > broken.json
-```
-
-### Quick Statistics
-```bash
-symlinkit --count-only DIR
-```
-
-### Deep Analysis
-```bash
-symlinkit --depth 10 --sort target --list DIR
-```
-
----
-
-## Error Messages
-
-### "No operation specified"
-
-**Cause:** No operation flag provided
-
-**Solution:** Add `-c`, `-o`, `-m`, or `-d`
-
-```bash
-# Wrong
-symlinkit source dest
-
-# Correct (create safely)
-symlinkit -c source dest
-
-# Correct (overwrite existing)
-symlinkit -o source dest
-```
-
----
-
-### "fzf not found"
-
-**Cause:** Used `--fzf` flag but fzf not installed
-
-**Solutions:**
-1. Install fzf
-2. Remove `--fzf` flag
-3. Use `--no-fzf`
-
----
-
-### "is not a symlink"
-
-**Cause:** Tried to delete non-symlink with `-d`
-
-**Solution:** Verify path is a symlink
-
-```bash
-ls -la PATH  # Check if it's a symlink
-```
-
----
-
-## Quick Reference Table
-
-| Flag | Args | Description | Requires Operation |
-|------|------|-------------|--------------------|
-| `-c` | src dest | Create mode (safe) | - |
-| `-o` | src dest | Overwrite mode | - |
-| `-m` | src dest | Merge mode | - |
-| `-d` | symlink | Delete mode | - |
-| `-r` / `--recursive` | - | Recursive flag (combine with -c, -o, -d) | - |
-| `-cr` / `-rc` | src dest | Create recursive (same as -m) | - |
-| `-or` / `-ro` | src dest | Overwrite recursive with prompts | - |
-| `-dr` / `-rd` | dir | Delete recursive (interactive) | - |
-| `--dry-run` | - | Preview changes | No |
-| `--list` | [dir] | List symlinks | No |
-| `--broken` | [dir] | Find broken links | No |
-| `--fix-broken` | [dir] | Repair broken | No |
-| `--tree` | [dir] | Tree view | No |
-| `--count-only` | [dir] | Count symlinks | No |
-| `--depth` | N | Set depth limit | No |
-| `--sort` | mode | Sort output | No |
-| `--json` | - | JSON output | No |
-| `--fzf` | - | Force fzf | No |
-| `--no-fzf` | - | Disable fzf | No |
-| `--doctor` | - | Check dependencies | No |
-
----
-
-## Next Steps
-
-- [[Quick Start]] - Get started with practical examples
-- [[Usage Examples]] - See API in action
-- [[Advanced Features]] - Master complex workflows
-
----
-
-## Getting Help
-
-```bash
-# Built-in help
-symlinkit --help
-
-# Manual page
-man symlinkit
-
-# Online documentation
-https://github.com/ctrl-alt-adrian/symlinkit/wiki
-```
-
-**Report issues:** [GitHub Issues](https://github.com/ctrl-alt-adrian/symlinkit/issues)
+- **[[Symlink Modes]]** - Detailed explanation of each operation mode
+- **[[Inspection Tools]]** - Using list, broken, and fix-broken
+- **[[Usage Examples]]** - Real-world scenarios

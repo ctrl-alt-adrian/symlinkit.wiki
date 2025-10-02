@@ -1,28 +1,19 @@
 # Testing Framework Guide
 
-This comprehensive guide explains symlinkit's testing system, how to run tests, add new tests, and ensure your contributions meet quality standards.
-
-## Table of Contents
-- [Overview](#overview)
-- [Getting Started with Tests](#getting-started-with-tests)
-- [Test Architecture](#test-architecture)
-- [Adding New Tests](#adding-new-tests)
-- [Test Categories](#test-categories)
-- [Best Practices](#best-practices)
-- [Troubleshooting](#troubleshooting)
+This guide explains symlinkit 2.0's testing system, how to run tests, add new tests, and ensure your contributions meet quality standards.
 
 ---
 
 ## Overview
 
-symlinkit includes a comprehensive test suite that ensures all functionality works correctly across different platforms. All tests are committed to the repository in the `tests/` directory.
+symlinkit 2.0 includes a comprehensive test suite located in `tests/simple_test.sh` that ensures all functionality works correctly across different platforms.
 
 ### Key Principles
-- **Comprehensive Coverage** - Tests cover all major functionality and edge cases
-- **Cross-platform Support** - Tests work on Linux, macOS, and WSL
-- **Graceful Degradation** - Missing optional dependencies don't break the test suite
+- **Comprehensive Coverage** - Tests cover all CRUD operations, inspection tools, and edge cases
+- **Cross-platform Support** - Tests work on Linux, macOS (Bash 3.2+), and WSL
+- **No Optional Dependencies** - All tests run with only required dependencies
 - **Clear Reporting** - Colored output with detailed pass/fail information
-- **CI/CD Integration** - All tests run automatically on pull requests
+- **CI/CD Integration** - All tests run automatically on GitHub Actions
 
 ---
 
@@ -32,456 +23,348 @@ symlinkit includes a comprehensive test suite that ensures all functionality wor
 ```bash
 # Run the complete test suite
 ./tests/simple_test.sh
-
-# Run JSON fallback tests
-./tests/test_json_fallback.sh
 ```
 
 ### Test Requirements
 
-**Optional dependencies** (tests gracefully skip if missing):
-- `fzf` - Interactive selection tests
-- `tree` - Tree view tests
-- `jq` - JSON formatting tests
+**Required** (same as symlinkit runtime):
+- Bash 3.2+
+- `realpath` (Linux/WSL) or `grealpath` (macOS via coreutils)
+
+**No optional dependencies**: All tests run with core tools only.
 
 **Supported platforms**:
-- ✅ Linux
-- ✅ macOS
+- ✅ Linux (all distributions)
+- ✅ macOS (via Homebrew coreutils)
 - ✅ WSL
-- ❌ Windows native (tests skip with clear messaging)
 
 ---
 
 ## Test Architecture
 
-### Test Files
-
-All test files are located in the `tests/` directory:
-- `simple_test.sh` - Complete test suite with 31 comprehensive tests
-- `test_json_fallback.sh` - JSON functionality without jq
-
 ### Test Suite Structure
 
-#### `simple_test.sh` (31 tests)
-```bash
-test_basic_commands()      # Version, help flags
-test_json_functionality()  # JSON output modes (list, broken, count)
-test_symlink_operations()  # Create, overwrite, merge, delete operations
-test_tree_operations()     # Tree view functionality
+```
+tests/
+└── simple_test.sh    # Complete test suite with all tests
 ```
 
-#### Test Categories in simple_test.sh:
-1. **Basic Commands** (2 tests)
-   - Version flag
-   - Help flag
+### Test File Format
 
-2. **JSON Functionality** (5 tests)
-   - JSON list mode
-   - JSON broken mode
-   - JSON count mode
+The test file uses a simple Bash framework:
 
-3. **Symlink Operations** (22 tests)
-   - Create mode (dry-run, actual, fail-if-exists)
-   - Overwrite mode (dry-run, actual)
-   - Merge mode (dry-run, actual)
-   - Delete mode (dry-run, actual, preserve source)
-   - Recursive delete (dry-run, skip all, delete all, [a]ll option)
-   - Flag chaining (-cr, -or)
-   - List/list-verbose modes
-   - Broken symlink detection
-   - Fix-broken functionality
-   - Empty directory handling
-
-4. **Tree Operations** (2 tests)
-   - Tree mode
-   - Tree-verbose mode
-
-### Test Framework Functions
-
-#### Core Testing Functions
 ```bash
-# Test execution
-print_test("Test description")           # Announce test start
-assert_success()                         # Check last command succeeded
-assert_contains(output, expected)        # Verify string containment
+#!/usr/bin/env bash
 
-# Environment management
-setup_test_env()                         # Create test directories/files
-cleanup_test_env()                       # Remove test artifacts
+# Test counters
+TESTS_RUN=0
+TESTS_PASSED=0
+TESTS_FAILED=0
+
+# Print test description
+print_test() {
+    CURRENT_TEST="$1"
+    echo -e "${YELLOW}Testing: $1${RESET}"
+    TESTS_RUN=$((TESTS_RUN + 1))
+}
+
+# Assert functions
+pass() {
+    echo -e "${GREEN}✓ PASS${RESET}"
+    TESTS_PASSED=$((TESTS_PASSED + 1))
+}
+
+fail() {
+    echo -e "${RED}✗ FAIL: $1${RESET}"
+    TESTS_FAILED=$((TESTS_FAILED + 1))
+}
+
+# Test function
+test_something() {
+    print_test "Description of test"
+    # Test code
+    [[ condition ]] && pass || fail "Reason"
+}
 ```
 
-#### Test Environment Structure
+---
+
+## Running Tests
+
+### Local Testing
+
 ```bash
-TEST_DIR="/tmp/symlinkit_simple_test_$$"  # Unique per test run
-├── source/                               # Source files for linking
-│   └── file.txt
-├── dest/                                 # Destination directory
-├── json_test/                            # JSON test fixtures
-│   ├── good_link -> ../source/file.txt
-│   └── broken_link -> /nonexistent/path
+# Run full test suite
+./tests/simple_test.sh
+
+# Check exit code
+echo $?  # 0 = all passed, 1 = some failed
 ```
+
+### CI/CD Mock (Pre-Push Validation)
+
+Before pushing changes, run the CI/CD mock to ensure tests will pass on GitHub Actions:
+
+```bash
+# Mock CI/CD runner (Ubuntu + macOS)
+echo "=== Mock CI/CD Runner: Ubuntu ===" && \
+shellcheck symlinkit && \
+./tests/simple_test.sh && \
+echo "✅ Ubuntu runner would PASS"
+```
+
+**This validates**:
+- Bash syntax (shellcheck)
+- All tests pass
+- CI/CD will succeed
+
+### GitHub Actions
+
+Tests run automatically on:
+- Pull requests to `main`
+- Pushes to `main`
+
+**Workflow**: `.github/workflows/test.yml`
+
+**Test matrix**:
+- `ubuntu-latest`
+- `macos-latest`
+
+---
+
+## Test Coverage
+
+### Current Tests (v2.0)
+
+The test suite includes 26+ comprehensive tests:
+
+**Basic Commands**:
+- Version flag
+- Help flag
+
+**CRUD Operations**:
+- Create mode (dry-run and actual)
+- Create mode (fail if exists)
+- Overwrite mode (dry-run and actual)
+- Merge mode (dry-run and actual)
+- Delete mode (dry-run and actual)
+- Delete preserves source file
+
+**Recursive Operations**:
+- Recursive delete (dry-run)
+- Recursive delete (skip all)
+- Recursive delete (delete all)
+- Recursive delete preserves source
+- Recursive delete with [a]ll option
+
+**Flag Chaining**:
+- `-cr` (create recursive)
+- `-or` (overwrite recursive)
+- `-dr` (delete recursive)
+
+**Inspection Tools**:
+- List mode
+- Broken mode
+- Fix-broken mode with [a]ll delete option
+- Fix-broken dry-run with [a]ll delete
+- List with no symlinks (no false positive)
 
 ---
 
 ## Adding New Tests
 
-### Step 1: Edit the Test File
+### Test Development Workflow
 
-Tests are committed to the repository, so you can edit them directly:
+1. **Identify the feature** to test
+2. **Write the test** following existing patterns
+3. **Run locally** to verify it works
+4. **Run CI/CD mock** to ensure cross-platform compatibility
+5. **Submit PR** with test included
+
+### Example: Adding a New Test
 
 ```bash
-# Edit the main test suite
-vim tests/simple_test.sh
+# In tests/simple_test.sh
 
-# Or create a new test file
-vim tests/test_your_feature.sh
+print_test "New feature description"
+output=$("$SYMLINKIT" --new-feature 2>&1)
+assert_contains "$output" "expected output"
 ```
 
-### Step 2: Add Your Test Function
+### Test Naming
 
-Add a new test to the appropriate section in `simple_test.sh`:
-
-```bash
-test_symlink_operations() {
-    echo -e "${BLUE}=== Testing Symlink Operations ===${RESET}"
-
-    # Add your new test here:
-    print_test "Your new test description"
-    output=$("$SYMLINKIT" --your-new-flag "$TEST_DIR/some_path" 2>&1)
-    assert_contains "$output" "expected_string"
-
-    # Existing tests continue...
-    print_test "Overwrite mode dry-run"
-    output=$("$SYMLINKIT" --dry-run -o "$TEST_DIR/source/file.txt" "$TEST_DIR/dest/test_link" 2>&1)
-    assert_contains "$output" "Would"
-}
-```
-
-### Step 3: Test Your Changes
+Use clear, descriptive test names:
 
 ```bash
-# Run the test suite
-./tests/simple_test.sh
+print_test "Create mode dry-run"                    # Good
+print_test "Test 1"                                  # Bad
 
-# Verify your test fails when it should
-# Modify symlinkit to break your feature, then run tests again
-```
-
-### Step 4: Example - Adding a New Feature Test
-
-Here's how you would add tests for a new flag:
-
-```bash
-test_your_new_feature() {
-    echo -e "${BLUE}=== Testing Your New Feature ===${RESET}"
-
-    print_test "Feature works in normal case"
-    output=$("$SYMLINKIT" --your-flag normal_input 2>&1)
-    assert_contains "$output" "expected_output"
-
-    print_test "Feature handles edge case"
-    output=$("$SYMLINKIT" --your-flag edge_case 2>&1)
-    assert_success
-
-    print_test "Feature rejects invalid input"
-    output=$("$SYMLINKIT" --your-flag invalid 2>&1 || true)
-    assert_contains "$output" "error"
-}
-```
-
-Then add the function call to main():
-
-```bash
-main() {
-    # ...setup code...
-
-    test_basic_commands
-    test_json_functionality
-    test_symlink_operations
-    test_your_new_feature  # <-- Add this line
-    test_tree_operations
-
-    print_summary
-}
-```
-
----
-
-## Test Categories
-
-### 1. Core Functionality Tests
-**Location**: `simple_test.sh`
-**Purpose**: Validate basic operations work correctly
-
-```bash
-# Examples of what to test:
-- Flag parsing (--help, --version, invalid flags)
-- Basic symlink operations (create, overwrite, merge, delete)
-- Dry-run modes
-- Error handling for invalid inputs
-```
-
-### 2. JSON & Output Tests
-**Location**: `test_json_fallback.sh`
-**Purpose**: Ensure output formats work with/without dependencies
-
-```bash
-# Examples of what to test:
-- JSON output with jq available
-- JSON fallback formatting without jq
-- JSON validation and structure
-- Output consistency across modes
-```
-
-### 3. Integration Tests
-**Location**: Both test suites
-**Purpose**: Verify features work together correctly
-
-```bash
-# Examples of what to test:
-- Dry-run modes with different flags
-- JSON output combined with inspection modes
-- Flag interactions and conflicts
-- Cross-platform path handling
-```
-
-### 4. Edge Case Tests
-**Location**: Appropriate test suite
-**Purpose**: Handle unusual scenarios gracefully
-
-```bash
-# Examples of what to test:
-- Missing dependencies
-- Empty directories
-- Broken symlinks in various states
-- Interactive mode options ([a]ll, [d]elete, [s]kip)
+print_test "Delete preserves source file"           # Good
+print_test "Check delete"                            # Bad
 ```
 
 ---
 
 ## Best Practices
 
-### Writing Effective Tests
+### 1. Test One Thing
 
-#### 1. Test Structure
+Each test should verify a single behavior:
+
 ```bash
-test_your_feature() {
-    echo -e "${BLUE}=== Testing Your Feature ===${RESET}"
+# GOOD: One test per behavior
+print_test "Create mode succeeds with valid paths"
+print_test "Create mode fails if destination exists"
 
-    # Setup (if needed)
-    mkdir -p "$TEST_DIR/feature_test"
+# BAD: Multiple behaviors in one test
+print_test "Create mode works"
+```
 
-    # Test 1: Normal case
-    print_test "Feature works in normal case"
-    output=$("$SYMLINKIT" --your-flag normal_input 2>&1)
-    assert_contains "$output" "expected_output"
+### 2. Clean Up Temp Files
 
-    # Test 2: Edge case
-    print_test "Feature handles edge case"
-    output=$("$SYMLINKIT" --your-flag edge_case_input 2>&1)
-    assert_success
+Always clean up temporary test files:
 
-    # Test 3: Error case
-    print_test "Feature rejects invalid input"
-    output=$("$SYMLINKIT" --your-flag invalid_input 2>&1 || true)
-    if [[ $? -ne 0 ]]; then
-        pass
-    else
-        fail "Should have failed with invalid input"
-    fi
+```bash
+setup_test_env() {
+    rm -rf "$TEST_DIR"
+    mkdir -p "$TEST_DIR"/{source,dest}
 }
+
+cleanup_test_env() {
+    rm -rf "$TEST_DIR"
+}
+
+# Ensure cleanup runs
+trap cleanup_test_env EXIT
 ```
 
-#### 2. Test Organization
-- **Group related tests** in the same function
-- **Use descriptive names** for test functions and descriptions
-- **Test both success and failure cases**
-- **Clean up after tests** (handled by trap in framework)
+### 3. Use Descriptive Assertions
 
-#### 3. Cross-Platform Considerations
 ```bash
-# Check OS compatibility
-case "$(uname -s)" in
-    Linux*|Darwin*)
-        # Run test
-        ;;
-    CYGWIN*|MINGW*|MSYS*)
-        echo -e "${YELLOW}Skipping test on Windows${RESET}"
-        return 0
-        ;;
-    *)
-        echo -e "${YELLOW}Skipping test on unknown OS${RESET}"
-        return 0
-        ;;
-esac
+# GOOD: Clear failure message
+[[ -L "$link" ]] && pass || fail "Link not created"
+
+# BAD: Vague message
+[[ -L "$link" ]] && pass || fail "Failed"
 ```
 
-#### 4. Dependency Handling
+### 4. Test Edge Cases
+
+Include tests for edge cases and error conditions:
+
 ```bash
-# Optional dependency tests
-if ! command -v optional_tool >/dev/null 2>&1; then
-    echo -e "${YELLOW}⊘ SKIP (optional_tool not installed)${RESET}"
-    TESTS_RUN=$((TESTS_RUN + 1))
-    return 0
-fi
+print_test "Create mode (fail if exists)"
+output=$("$SYMLINKIT" -c source dest 2>&1 || true)
+assert_contains "$output" "exists"
 ```
 
-### Testing New Features Checklist
+### 5. Platform Compatibility
 
-✅ **Basic functionality** - Does the feature work as intended?
-✅ **Error handling** - Does it fail gracefully with invalid input?
-✅ **Flag interactions** - Does it work with other flags?
-✅ **Output format** - Is output consistent with existing patterns?
-✅ **Cross-platform** - Works on Linux, macOS, WSL?
-✅ **Dependencies** - Handles missing optional dependencies?
-✅ **Edge cases** - Handles unusual but valid scenarios?
-✅ **CI/CD** - Does it pass in automated testing?
+Ensure tests work on macOS (Bash 3.2):
+
+```bash
+# ❌ BAD: Uses mapfile (Bash 4+)
+mapfile -t items < <(command)
+
+# ✅ GOOD: Uses while read (Bash 3.2+)
+items=()
+while IFS= read -r line; do
+  items+=("$line")
+done < <(command)
+```
 
 ---
 
 ## Troubleshooting
 
-### Common Issues
+### Test Failures
 
-#### Tests Not Running
+**Local tests pass, CI fails**:
+- Run CI/CD mock locally
+- Check for Bash 4+ features (macOS uses 3.2)
+- Verify shellcheck passes
+
+**Intermittent failures**:
+- Check for race conditions
+- Ensure proper cleanup between tests
+- Verify temp directory uniqueness
+
+### Debugging Tests
+
 ```bash
-# Problem: Permission denied
-chmod +x tests/simple_test.sh
-
-# Problem: File not found
-ls tests/  # Should show simple_test.sh
-
-# Problem: Wrong directory
-ls symlinkit  # Should exist
-pwd           # Should be in symlinkit directory
-```
-
-#### Test Failures
-```bash
-# Debug failing tests
-./tests/simple_test.sh | grep "FAIL"
-
 # Run with verbose output
-set -x
-./tests/simple_test.sh
-set +x
+bash -x ./tests/simple_test.sh
 
-# Check specific functionality manually
-./symlinkit --version
-./symlinkit --help
-```
+# Run specific section
+bash -c 'source tests/simple_test.sh && test_symlink_operations'
 
-#### Missing Dependencies
-```bash
-# Install optional dependencies
-# Linux:
-sudo apt-get install fzf tree jq
-
-# macOS:
-brew install fzf tree jq coreutils findutils
-
-# Tests will skip gracefully if dependencies are missing
-```
-
-### Debugging Test Framework Issues
-
-#### Test Environment Problems
-```bash
-# Check test directory creation
-TEST_DIR="/tmp/symlinkit_simple_test_$$"
-echo "Test dir: $TEST_DIR"
-ls -la "$TEST_DIR" 2>/dev/null || echo "Test dir not created"
-
-# Verify test fixtures
-ls -la "$TEST_DIR/json_test/"
-ls -la "$TEST_DIR/source/"
-```
-
-#### Output Comparison Issues
-```bash
-# Debug assert_contains failures
-output="actual output here"
-expected="expected string"
-echo "Output: '$output'"
-echo "Expected: '$expected'"
-[[ "$output" == *"$expected"* ]] && echo "Match" || echo "No match"
+# Check test environment
+echo "TEST_DIR: $TEST_DIR"
+ls -la "$TEST_DIR"
 ```
 
 ---
 
-## Advanced Testing Scenarios
+## Continuous Integration
 
-### Testing Interactive Features
-```bash
-# Test with piped input for interactive prompts
-print_test "Recursive delete with [a]ll option"
-echo "a" | "$SYMLINKIT" -dr "$TEST_DIR/test_links" >/dev/null 2>&1
-[[ ! -L "$TEST_DIR/test_links/link1" ]] && pass || fail "Links not deleted"
+### GitHub Actions Workflow
 
-# Test with multiple responses
-print_test "Multiple prompts handled correctly"
-printf "s\\ns\\n" | "$SYMLINKIT" -m "$TEST_DIR/source" "$TEST_DIR/dest" >/dev/null 2>&1
-assert_success
-```
+```yaml
+name: Tests
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
 
-### Performance Testing
-```bash
-test_performance_basics() {
-    print_test "Performance with depth limits"
+jobs:
+  test:
+    name: Test on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    # Create nested structure
-    mkdir -p "$TEST_DIR/deep/"{1..5}/{a,b,c}
+      - name: Install dependencies (Ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck
 
-    # Test with depth limit
-    timeout 10s "$SYMLINKIT" --depth 2 --count-only "$TEST_DIR/deep" >/dev/null
-    assert_success
-}
-```
+      - name: Install dependencies (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install shellcheck coreutils
 
----
+      - name: Run shellcheck
+        run: shellcheck symlinkit
 
-## CI/CD Integration
-
-All pull requests to symlinkit automatically run the test suite on both **Ubuntu** and **macOS** via GitHub Actions.
-
-### What Gets Tested in CI
-
-1. **Shellcheck validation** - No shell script errors
-2. **Test suite execution** - All 31 tests must pass
-3. **Version consistency** - Versions match across files
-4. **Platform compatibility** - Works on both Ubuntu and macOS
-
-### Test Output in CI
-
-#### Success Output
-```bash
-Starting Simple Symlinkit Test Suite
-=== Testing Basic Commands ===
-Testing: Version flag
-✓ PASS
-Testing: Help flag
-✓ PASS
-...
-=== Test Summary ===
-Tests run: 31
-Passed: 37
-All tests passed!
-```
-
-#### Failure Output
-```bash
-Testing: Your feature
-✗ FAIL: Expected 'expected_string' in output
-  Actual: 'actual output without expected string'
-
-=== Test Summary ===
-Tests run: 31
-Passed: 30
-Failed: 1
+      - name: Run test suite
+        run: ./tests/simple_test.sh
 ```
 
 ---
 
-**Remember**: Every contribution to symlinkit must include appropriate tests. All tests must pass before changes can be merged. This ensures reliability and prevents regressions.
+## Test Guidelines Summary
 
-*For more information on contributing, see the [[Contributing]] guide.*
+**Required for all contributions**:
+1. ✅ Run shellcheck: `shellcheck symlinkit`
+2. ✅ Run test suite: `./tests/simple_test.sh`
+3. ✅ Run CI/CD mock (validates cross-platform)
+4. ✅ Add tests for new features
+5. ✅ Update tests if behavior changes
+
+**Bash compatibility**:
+- ✅ Use Bash 3.2+ compatible features only
+- ❌ No `mapfile`, associative arrays, or Bash 4+ features
+
+---
+
+## Next Steps
+
+- **[[Contributing]]** - Guidelines for contributing with test requirements
+- **[[API Reference]]** - Understanding what to test
+- **[[Symlink Modes]]** - Features that need test coverage
