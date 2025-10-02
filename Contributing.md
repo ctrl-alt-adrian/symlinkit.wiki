@@ -17,7 +17,7 @@ This policy ensures symlinkit remains reliable, prevents regressions, and mainta
 3. **Create a feature branch**: `git checkout -b feature/your-feature`
 4. **Make your changes** (include tests!)
 5. **Run tests**: `make test`
-6. **Run shellcheck**: `shellcheck symlinkit install.sh uninstall.sh tests/helpers.bash`
+6. **Run shellcheck**: `shellcheck scripts/symlinkit scripts/install.sh scripts/uninstall.sh tests/helpers.bash`
 7. **Commit and push**
 8. **Open a pull request**
 
@@ -33,9 +33,9 @@ Run the following commands locally:
 
 ```bash
 # 1. Run shellcheck
-shellcheck symlinkit
-shellcheck install.sh
-shellcheck uninstall.sh
+shellcheck scripts/symlinkit
+shellcheck scripts/install.sh
+shellcheck scripts/uninstall.sh
 shellcheck tests/helpers.bash
 
 # 2. Run test suite

@@ -9,7 +9,7 @@ This guide covers installing symlinkit 2.0 on Linux, macOS, and WSL.
 ### Automated Install Script (Recommended)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ctrl-alt-adrian/symlinkit/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ctrl-alt-adrian/symlinkit/main/scripts/install.sh | bash
 ```
 
 This script:
@@ -159,10 +159,10 @@ To update to the latest version:
 
 ```bash
 # Using install script (easiest)
-curl -fsSL https://raw.githubusercontent.com/ctrl-alt-adrian/symlinkit/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ctrl-alt-adrian/symlinkit/main/scripts/install.sh | bash
 
 # Or manually
-sudo curl -o /usr/local/bin/symlinkit https://raw.githubusercontent.com/ctrl-alt-adrian/symlinkit/main/symlinkit
+sudo curl -o /usr/local/bin/symlinkit https://raw.githubusercontent.com/ctrl-alt-adrian/symlinkit/main/scripts/symlinkit
 sudo chmod +x /usr/local/bin/symlinkit
 ```
 
@@ -173,7 +173,7 @@ sudo chmod +x /usr/local/bin/symlinkit
 ### Quick Uninstall (Recommended)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ctrl-alt-adrian/symlinkit/main/uninstall.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ctrl-alt-adrian/symlinkit/main/scripts/uninstall.sh | bash
 ```
 
 This script:

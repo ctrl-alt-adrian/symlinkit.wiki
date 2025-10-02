@@ -215,7 +215,7 @@ Tests run automatically on:
 
 ## Test Coverage
 
-### Current Tests (v2.0.2)
+### Current Tests (v2.0.3)
 
 The test suite includes 27 comprehensive tests:
 
@@ -458,7 +458,7 @@ brew install bats-core         # macOS
 ## Test Guidelines Summary
 
 **Required for all contributions**:
-1. ✅ Run shellcheck: `shellcheck symlinkit install.sh uninstall.sh tests/helpers.bash`
+1. ✅ Run shellcheck: `shellcheck scripts/symlinkit scripts/install.sh scripts/uninstall.sh tests/helpers.bash`
 2. ✅ Run test suite: `make test`
 3. ✅ Add tests for new features
 4. ✅ Update tests if behavior changes
