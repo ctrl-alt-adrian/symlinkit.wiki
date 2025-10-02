@@ -1,18 +1,19 @@
 # Testing Framework Guide
 
-This guide explains symlinkit 2.0's testing system, how to run tests, add new tests, and ensure your contributions meet quality standards.
+This guide explains symlinkit 2.0's testing system using [bats](https://github.com/bats-core/bats-core) (Bash Automated Testing System), how to run tests, add new tests, and ensure your contributions meet quality standards.
 
 ---
 
 ## Overview
 
-symlinkit 2.0 includes a comprehensive test suite located in `tests/simple_test.sh` that ensures all functionality works correctly across different platforms.
+symlinkit 2.0 uses **bats** for automated testing with a comprehensive suite of 27 tests covering all functionality.
 
 ### Key Principles
+- **Bats-based Testing** - Professional, standardized testing framework
 - **Comprehensive Coverage** - Tests cover all CRUD operations, inspection tools, and edge cases
 - **Cross-platform Support** - Tests work on Linux, macOS (Bash 3.2+), and WSL
-- **No Optional Dependencies** - All tests run with only required dependencies
-- **Clear Reporting** - Colored output with detailed pass/fail information
+- **No Optional Dependencies** - Tests run with bats and core tools only
+- **Clear Reporting** - TAP-compliant output with pass/fail information
 - **CI/CD Integration** - All tests run automatically on GitHub Actions
 
 ---
@@ -22,16 +23,38 @@ symlinkit 2.0 includes a comprehensive test suite located in `tests/simple_test.
 ### Quick Start
 ```bash
 # Run the complete test suite
-./tests/simple_test.sh
+make test
+
+# Or run bats directly
+bats tests/symlinkit.bats
+
+# Run a specific test
+bats tests/symlinkit.bats --filter "Version flag"
+
+# Run with verbose output
+bats tests/symlinkit.bats --verbose-run
 ```
 
 ### Test Requirements
 
-**Required** (same as symlinkit runtime):
+**Required**:
 - Bash 3.2+
+- `bats` - Bash Automated Testing System
 - `realpath` (Linux/WSL) or `grealpath` (macOS via coreutils)
 
-**No optional dependencies**: All tests run with core tools only.
+**Installing bats**:
+```bash
+# Ubuntu/Debian
+sudo apt install bats
+
+# macOS
+brew install bats-core
+
+# Manual install
+git clone https://github.com/bats-core/bats-core.git
+cd bats-core
+sudo ./install.sh /usr/local
+```
 
 **Supported platforms**:
 - ✅ Linux (all distributions)
@@ -46,44 +69,107 @@ symlinkit 2.0 includes a comprehensive test suite located in `tests/simple_test.
 
 ```
 tests/
-└── simple_test.sh    # Complete test suite with all tests
+├── symlinkit.bats    # Complete bats test suite (27 tests)
+└── helpers.bash      # Test setup, teardown, and helper functions
 ```
 
-### Test File Format
+### Test File Components
 
-The test file uses a simple Bash framework:
+**helpers.bash**:
+```bash
+setup() {
+  TMPDIR=$(mktemp -d)
+  mkdir -p "$TMPDIR"/{source,dest,json_test}
+  echo "test file" > "$TMPDIR/source/file.txt"
+  ln -sf "$TMPDIR/source/file.txt" "$TMPDIR/json_test/good_link"
+  ln -sf "/nonexistent/path" "$TMPDIR/json_test/broken_link"
+}
+
+teardown() {
+  rm -rf "$TMPDIR"
+}
+
+run_symlinkit() {
+  "$BATS_TEST_DIRNAME/../symlinkit" "$@"
+}
+```
+
+**symlinkit.bats**:
+```bash
+#!/usr/bin/env bats
+
+load ./helpers.bash
+
+@test "Version flag" {
+  run run_symlinkit --version
+  [ "$status" -eq 0 ]
+  [[ "$output" =~ symlinkit ]]
+}
+```
+
+---
+
+## Writing Tests with Bats
+
+### Basic Test Structure
 
 ```bash
-#!/usr/bin/env bash
-
-# Test counters
-TESTS_RUN=0
-TESTS_PASSED=0
-TESTS_FAILED=0
-
-# Print test description
-print_test() {
-    CURRENT_TEST="$1"
-    echo -e "${YELLOW}Testing: $1${RESET}"
-    TESTS_RUN=$((TESTS_RUN + 1))
+@test "Test description" {
+  run run_symlinkit --version
+  [ "$status" -eq 0 ]
+  [[ "$output" =~ symlinkit ]]
 }
+```
 
-# Assert functions
-pass() {
-    echo -e "${GREEN}✓ PASS${RESET}"
-    TESTS_PASSED=$((TESTS_PASSED + 1))
+### Testing Exit Codes
+
+```bash
+@test "Invalid flag combination -cd" {
+  run run_symlinkit -cd
+  [ "$status" -ne 0 ]  # Should fail
+  [[ "$output" =~ Invalid ]]
 }
+```
 
-fail() {
-    echo -e "${RED}✗ FAIL: $1${RESET}"
-    TESTS_FAILED=$((TESTS_FAILED + 1))
+### Testing File Operations
+
+```bash
+@test "Create mode actual" {
+  run run_symlinkit -c "$TMPDIR/source/file.txt" "$TMPDIR/dest/link"
+  [ "$status" -eq 0 ]
+  [ -L "$TMPDIR/dest/link" ]
 }
+```
 
-# Test function
-test_something() {
-    print_test "Description of test"
-    # Test code
-    [[ condition ]] && pass || fail "Reason"
+### Testing Dry-Run Modes
+
+```bash
+@test "Create mode dry-run" {
+  run run_symlinkit --dry-run -c "$TMPDIR/source/file.txt" "$TMPDIR/dest/new_link"
+  [ "$status" -eq 0 ]
+  [[ "$output" =~ Would ]]
+  [ ! -e "$TMPDIR/dest/new_link" ]  # Should not exist
+}
+```
+
+### Testing Interactive Commands
+
+```bash
+@test "Merge mode actual" {
+  run bash -c "echo s | $BATS_TEST_DIRNAME/../symlinkit -m \"$TMPDIR/source\" \"$TMPDIR/dest\""
+  [ "$status" -eq 0 ]
+  [ -d "$TMPDIR/dest" ]
+}
+```
+
+### Testing Error Conditions
+
+```bash
+@test "Create mode fails if exists" {
+  ln -s "$TMPDIR/source/file.txt" "$TMPDIR/dest/existing"
+  run run_symlinkit -c "$TMPDIR/source/file.txt" "$TMPDIR/dest/existing"
+  [ "$status" -ne 0 ]
+  [[ "$output" =~ exists ]]
 }
 ```
 
@@ -94,29 +180,24 @@ test_something() {
 ### Local Testing
 
 ```bash
-# Run full test suite
-./tests/simple_test.sh
+# Run full test suite (recommended)
+make test
+
+# Or run bats directly
+bats tests/symlinkit.bats
+
+# Run specific test
+bats tests/symlinkit.bats --filter "Version flag"
+
+# Run with timing information
+bats tests/symlinkit.bats --timing
+
+# Run with verbose output
+bats tests/symlinkit.bats --verbose-run
 
 # Check exit code
 echo $?  # 0 = all passed, 1 = some failed
 ```
-
-### CI/CD Mock (Pre-Push Validation)
-
-Before pushing changes, run the CI/CD mock to ensure tests will pass on GitHub Actions:
-
-```bash
-# Mock CI/CD runner (Ubuntu + macOS)
-echo "=== Mock CI/CD Runner: Ubuntu ===" && \
-shellcheck symlinkit && \
-./tests/simple_test.sh && \
-echo "✅ Ubuntu runner would PASS"
-```
-
-**This validates**:
-- Bash syntax (shellcheck)
-- All tests pass
-- CI/CD will succeed
 
 ### GitHub Actions
 
@@ -134,40 +215,42 @@ Tests run automatically on:
 
 ## Test Coverage
 
-### Current Tests (v2.0)
+### Current Tests (v2.0.2)
 
-The test suite includes 26+ comprehensive tests:
+The test suite includes 27 comprehensive tests:
 
-**Basic Commands**:
+**Basic Commands** (5 tests):
 - Version flag
 - Help flag
+- Invalid flag combination -cd
+- Invalid flag combination -md
+- Invalid flag combination -co
 
-**CRUD Operations**:
+**CRUD Operations** (12 tests):
 - Create mode (dry-run and actual)
 - Create mode (fail if exists)
+- Require operation flag with source path
 - Overwrite mode (dry-run and actual)
 - Merge mode (dry-run and actual)
 - Delete mode (dry-run and actual)
 - Delete preserves source file
 
-**Recursive Operations**:
+**Recursive Operations** (5 tests):
 - Recursive delete (dry-run)
+- Recursive delete (dry-run with [a]ll)
 - Recursive delete (skip all)
 - Recursive delete (delete all)
-- Recursive delete preserves source
-- Recursive delete with [a]ll option
 
-**Flag Chaining**:
+**Flag Chaining** (2 tests):
 - `-cr` (create recursive)
 - `-or` (overwrite recursive)
-- `-dr` (delete recursive)
 
-**Inspection Tools**:
+**Inspection Tools** (3 tests):
 - List mode
 - Broken mode
-- Fix-broken mode with [a]ll delete option
+- Fix-broken with [a]ll delete option
 - Fix-broken dry-run with [a]ll delete
-- List with no symlinks (no false positive)
+- List mode with no symlinks
 
 ---
 
@@ -176,19 +259,32 @@ The test suite includes 26+ comprehensive tests:
 ### Test Development Workflow
 
 1. **Identify the feature** to test
-2. **Write the test** following existing patterns
-3. **Run locally** to verify it works
-4. **Run CI/CD mock** to ensure cross-platform compatibility
+2. **Write the test** in `tests/symlinkit.bats`
+3. **Use helpers** from `tests/helpers.bash`
+4. **Run locally** to verify: `make test`
 5. **Submit PR** with test included
 
 ### Example: Adding a New Test
 
 ```bash
-# In tests/simple_test.sh
+# In tests/symlinkit.bats
 
-print_test "New feature description"
-output=$("$SYMLINKIT" --new-feature 2>&1)
-assert_contains "$output" "expected output"
+@test "New feature description" {
+  # Setup (if needed beyond standard setup)
+  mkdir -p "$TMPDIR/custom_setup"
+
+  # Run symlinkit
+  run run_symlinkit --new-feature "$TMPDIR/custom_setup"
+
+  # Assert exit code
+  [ "$status" -eq 0 ]
+
+  # Assert output contains expected string
+  [[ "$output" =~ "expected output" ]]
+
+  # Assert file system state
+  [ -d "$TMPDIR/custom_setup" ]
+}
 ```
 
 ### Test Naming
@@ -196,11 +292,11 @@ assert_contains "$output" "expected output"
 Use clear, descriptive test names:
 
 ```bash
-print_test "Create mode dry-run"                    # Good
-print_test "Test 1"                                  # Bad
+@test "Create mode dry-run"                    # Good
+@test "Test 1"                                  # Bad
 
-print_test "Delete preserves source file"           # Good
-print_test "Check delete"                            # Bad
+@test "Delete preserves source file"           # Good
+@test "Check delete"                            # Bad
 ```
 
 ---
@@ -213,39 +309,39 @@ Each test should verify a single behavior:
 
 ```bash
 # GOOD: One test per behavior
-print_test "Create mode succeeds with valid paths"
-print_test "Create mode fails if destination exists"
+@test "Create mode succeeds with valid paths" { ... }
+@test "Create mode fails if destination exists" { ... }
 
 # BAD: Multiple behaviors in one test
-print_test "Create mode works"
+@test "Create mode works" { ... }
 ```
 
-### 2. Clean Up Temp Files
+### 2. Use Setup/Teardown
 
-Always clean up temporary test files:
+Leverage bats' automatic setup/teardown:
 
 ```bash
-setup_test_env() {
-    rm -rf "$TEST_DIR"
-    mkdir -p "$TEST_DIR"/{source,dest}
+# helpers.bash handles this automatically
+setup() {
+  TMPDIR=$(mktemp -d)
+  # ... create test environment
 }
 
-cleanup_test_env() {
-    rm -rf "$TEST_DIR"
+teardown() {
+  rm -rf "$TMPDIR"  # Automatic cleanup
 }
-
-# Ensure cleanup runs
-trap cleanup_test_env EXIT
 ```
 
 ### 3. Use Descriptive Assertions
 
 ```bash
-# GOOD: Clear failure message
-[[ -L "$link" ]] && pass || fail "Link not created"
+# GOOD: Multiple clear assertions
+[ "$status" -eq 0 ]
+[[ "$output" =~ symlinkit ]]
+[ -L "$link" ]
 
-# BAD: Vague message
-[[ -L "$link" ]] && pass || fail "Failed"
+# BAD: Vague single assertion
+[[ -n "$output" ]]
 ```
 
 ### 4. Test Edge Cases
@@ -253,9 +349,12 @@ trap cleanup_test_env EXIT
 Include tests for edge cases and error conditions:
 
 ```bash
-print_test "Create mode (fail if exists)"
-output=$("$SYMLINKIT" -c source dest 2>&1 || true)
-assert_contains "$output" "exists"
+@test "Create mode fails if destination exists" {
+  ln -s "$TMPDIR/source/file.txt" "$TMPDIR/dest/existing"
+  run run_symlinkit -c "$TMPDIR/source/file.txt" "$TMPDIR/dest/existing"
+  [ "$status" -ne 0 ]
+  [[ "$output" =~ exists ]]
+}
 ```
 
 ### 5. Platform Compatibility
@@ -275,44 +374,101 @@ done < <(command)
 
 ---
 
+## Bats Assertions Reference
+
+### Exit Status
+```bash
+[ "$status" -eq 0 ]      # Command succeeded
+[ "$status" -ne 0 ]      # Command failed
+[ "$status" -eq 1 ]      # Command exited with code 1
+```
+
+### Output Matching
+```bash
+[[ "$output" =~ pattern ]]           # Output contains pattern
+[[ "$output" == "exact" ]]           # Output matches exactly
+[[ ! "$output" =~ pattern ]]         # Output doesn't contain pattern
+```
+
+### File System
+```bash
+[ -e "$path" ]           # Path exists
+[ ! -e "$path" ]         # Path doesn't exist
+[ -f "$path" ]           # Regular file exists
+[ -d "$path" ]           # Directory exists
+[ -L "$path" ]           # Symlink exists
+```
+
+### String Comparisons
+```bash
+[ "$var" = "value" ]     # String equals
+[ "$var" != "value" ]    # String not equals
+[ -z "$var" ]            # String is empty
+[ -n "$var" ]            # String is not empty
+```
+
+---
+
 ## Troubleshooting
 
 ### Test Failures
 
 **Local tests pass, CI fails**:
-- Run CI/CD mock locally
 - Check for Bash 4+ features (macOS uses 3.2)
-- Verify shellcheck passes
+- Verify shellcheck passes on helpers.bash
+- Ensure all required dependencies are installed
 
 **Intermittent failures**:
 - Check for race conditions
-- Ensure proper cleanup between tests
-- Verify temp directory uniqueness
+- Ensure proper cleanup in teardown
+- Verify temp directory uniqueness (bats handles this)
 
 ### Debugging Tests
 
 ```bash
 # Run with verbose output
-bash -x ./tests/simple_test.sh
+bats tests/symlinkit.bats --verbose-run
 
-# Run specific section
-bash -c 'source tests/simple_test.sh && test_symlink_operations'
+# Run specific test
+bats tests/symlinkit.bats --filter "Create mode"
 
-# Check test environment
-echo "TEST_DIR: $TEST_DIR"
-ls -la "$TEST_DIR"
+# Show timing information
+bats tests/symlinkit.bats --timing
+
+# Check test file syntax
+bash -n tests/symlinkit.bats
+bash -n tests/helpers.bash
 ```
+
+### Common Issues
+
+**"command not found: bats"**:
+```bash
+# Install bats
+sudo apt install bats          # Ubuntu/Debian
+brew install bats-core         # macOS
+```
+
+**Tests fail with "TMPDIR not set"**:
+- Ensure `load ./helpers.bash` is at the top of the test file
+- Verify `setup()` function runs before each test
 
 ---
 
 ## Test Guidelines Summary
 
 **Required for all contributions**:
-1. ✅ Run shellcheck: `shellcheck symlinkit`
-2. ✅ Run test suite: `./tests/simple_test.sh`
-3. ✅ Run CI/CD mock (validates cross-platform)
-4. ✅ Add tests for new features
-5. ✅ Update tests if behavior changes
+1. ✅ Run shellcheck: `shellcheck symlinkit install.sh uninstall.sh tests/helpers.bash`
+2. ✅ Run test suite: `make test`
+3. ✅ Add tests for new features
+4. ✅ Update tests if behavior changes
+
+**Bats best practices**:
+- ✅ Use `@test "description"` format
+- ✅ Leverage setup/teardown helpers
+- ✅ Use `run` to capture command output
+- ✅ Check `$status` and `$output` variables
+- ✅ One assertion per test (or closely related assertions)
 
 **Bash compatibility**:
 - ✅ Use Bash 3.2+ compatible features only
@@ -320,8 +476,10 @@ ls -la "$TEST_DIR"
 
 ---
 
-## Next Steps
+## Resources
 
+- **[Bats Documentation](https://bats-core.readthedocs.io/)**
+- **[Bats GitHub](https://github.com/bats-core/bats-core)**
 - **[[Contributing]]** - Guidelines for contributing with test requirements
 - **[[API Reference]]** - Understanding what to test
 - **[[Symlink Modes]]** - Features that need test coverage

@@ -170,12 +170,42 @@ sudo chmod +x /usr/local/bin/symlinkit
 
 ## Uninstallation
 
+### Quick Uninstall (Recommended)
+
 ```bash
-# Remove symlinkit
+curl -fsSL https://raw.githubusercontent.com/ctrl-alt-adrian/symlinkit/main/uninstall.sh | bash
+```
+
+This script:
+- Removes the symlinkit binary from `~/bin`
+- Removes the man page
+- Removes bash and zsh completion scripts
+- Warns about remaining shell config entries (PATH/MANPATH exports)
+
+**Note**: Shell configuration files (`.bashrc`, `.zshrc`) won't be auto-edited. Remove PATH/MANPATH entries manually if desired.
+
+### Manual Uninstall
+
+```bash
+# Remove binary
+rm -f ~/bin/symlinkit
+# or if installed system-wide:
 sudo rm /usr/local/bin/symlinkit
 
-# macOS: Optional - remove coreutils if not needed
-brew uninstall coreutils
+# Remove man page (Linux)
+rm -f ~/.local/share/man/man1/symlinkit.1
+
+# Remove man page (macOS)
+rm -f /usr/local/share/man/man1/symlinkit.1
+# or if using Homebrew prefix:
+rm -f "$(brew --prefix)/share/man/man1/symlinkit.1"
+
+# Remove completions (optional)
+rm -f ~/.local/share/bash-completion/completions/symlinkit
+rm -f ~/.local/share/zsh/site-functions/_symlinkit
+
+# macOS: Remove coreutils if not needed by other tools
+brew uninstall coreutils findutils
 ```
 
 ---

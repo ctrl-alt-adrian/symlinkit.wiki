@@ -16,11 +16,10 @@ This policy ensures symlinkit remains reliable, prevents regressions, and mainta
 2. **Clone your fork**: `git clone https://github.com/your-username/symlinkit.git`
 3. **Create a feature branch**: `git checkout -b feature/your-feature`
 4. **Make your changes** (include tests!)
-5. **Run tests**: `./tests/simple_test.sh`
-6. **Run shellcheck**: `shellcheck symlinkit`
-7. **Run CI/CD mock**: See [Testing Requirements](#testing-requirements)
-8. **Commit and push**
-9. **Open a pull request**
+5. **Run tests**: `make test`
+6. **Run shellcheck**: `shellcheck symlinkit install.sh uninstall.sh tests/helpers.bash`
+7. **Commit and push**
+8. **Open a pull request**
 
 ---
 
@@ -35,18 +34,15 @@ Run the following commands locally:
 ```bash
 # 1. Run shellcheck
 shellcheck symlinkit
+shellcheck install.sh
+shellcheck uninstall.sh
+shellcheck tests/helpers.bash
 
 # 2. Run test suite
-./tests/simple_test.sh
-
-# 3. Mock CI/CD runners
-echo "=== Mock CI/CD Runner: Ubuntu ===" && \
-shellcheck symlinkit && \
-./tests/simple_test.sh && \
-echo "✅ Ubuntu runner would PASS"
+make test
 ```
 
-**All three must pass before submitting your PR.**
+**Both must pass before submitting your PR.**
 
 ### Platform Compatibility
 
@@ -100,10 +96,10 @@ assert_contains "$output" "No operation specified"
 ```bash
 # Add new flag --your-flag
 # 1. Implement feature
-# 2. Add tests
+# 2. Add tests to tests/symlinkit.bats
 # 3. Update docs
 # 4. Run tests
-./tests/simple_test.sh
+make test
 ```
 
 ### Refactoring
@@ -119,42 +115,51 @@ assert_contains "$output" "No operation specified"
 
 ### Test Structure
 
-Tests live in `tests/simple_test.sh`:
+Tests are written using [bats](https://github.com/bats-core/bats-core) in `tests/symlinkit.bats`:
 
 ```bash
-print_test "Your test description"
-output=$("$SYMLINKIT" [flags] 2>&1)
-assert_contains "$output" "expected string"
+@test "Your test description" {
+  run run_symlinkit [flags]
+  [ "$status" -eq 0 ]
+  [[ "$output" =~ "expected string" ]]
+}
 ```
 
 ### Test Examples
 
 **Testing flag behavior**:
 ```bash
-print_test "Create mode dry-run"
-output=$("$SYMLINKIT" --dry-run -c "$TEST_DIR/source" "$TEST_DIR/dest" 2>&1)
-assert_contains "$output" "Would create"
+@test "Create mode dry-run" {
+  run run_symlinkit --dry-run -c "$TMPDIR/source" "$TMPDIR/dest"
+  [ "$status" -eq 0 ]
+  [[ "$output" =~ "Would" ]]
+}
 ```
 
 **Testing file operations**:
 ```bash
-print_test "Create mode creates symlink"
-"$SYMLINKIT" -c "$TEST_DIR/source/file.txt" "$TEST_DIR/dest/link" >/dev/null 2>&1
-[[ -L "$TEST_DIR/dest/link" ]] && pass || fail "Link not created"
+@test "Create mode creates symlink" {
+  run run_symlinkit -c "$TMPDIR/source/file.txt" "$TMPDIR/dest/link"
+  [ "$status" -eq 0 ]
+  [ -L "$TMPDIR/dest/link" ]
+}
 ```
 
 **Testing error conditions**:
 ```bash
-print_test "Create fails if destination exists"
-output=$("$SYMLINKIT" -c "$TEST_DIR/source" "$TEST_DIR/existing" 2>&1 || true)
-assert_contains "$output" "exists"
+@test "Create fails if destination exists" {
+  ln -s "$TMPDIR/source/file.txt" "$TMPDIR/dest/existing"
+  run run_symlinkit -c "$TMPDIR/source" "$TMPDIR/dest/existing"
+  [ "$status" -ne 0 ]
+  [[ "$output" =~ "exists" ]]
+}
 ```
 
 ### Test Guidelines
 
 1. **One test, one behavior**
-2. **Clear test names**: Describe what is being tested
-3. **Clean up temp files**: Use `trap cleanup_test_env EXIT`
+2. **Clear test names**: Describe what is being tested using `@test "description"`
+3. **Clean up temp files**: Handled automatically by bats setup/teardown
 4. **Test edge cases**: Empty directories, permission errors, etc.
 5. **Cross-platform**: Avoid platform-specific commands
 
@@ -247,9 +252,8 @@ docs: update wiki for 2.0 features
 Before submitting:
 
 - [ ] Tests added for new functionality
-- [ ] All tests pass locally (`./tests/simple_test.sh`)
-- [ ] `shellcheck symlinkit` passes
-- [ ] CI/CD mock passes
+- [ ] All tests pass locally (`make test`)
+- [ ] `shellcheck symlinkit install.sh uninstall.sh tests/helpers.bash` passes
 - [ ] Documentation updated (if needed)
 - [ ] Commit messages are clear
 - [ ] Branch is up to date with `main`
@@ -267,10 +271,9 @@ Brief description of what this PR does.
 - [ ] Documentation update
 
 ## Testing
-- [ ] Added tests for new functionality
-- [ ] All tests pass locally
-- [ ] shellcheck passes
-- [ ] CI/CD mock passes
+- [ ] Added tests for new functionality in tests/symlinkit.bats
+- [ ] All tests pass locally (make test)
+- [ ] shellcheck passes (symlinkit, install.sh, uninstall.sh, tests/helpers.bash)
 
 ## Documentation
 - [ ] README updated (if needed)
@@ -315,18 +318,15 @@ vim symlinkit
 
 # 2. Run shellcheck
 shellcheck symlinkit
+shellcheck install.sh
+shellcheck uninstall.sh
+shellcheck tests/helpers.bash
 
 # 3. Add/update tests
-vim tests/simple_test.sh
+vim tests/symlinkit.bats
 
 # 4. Run tests
-./tests/simple_test.sh
-
-# 5. Mock CI/CD (critical step!)
-echo "=== Mock CI/CD Runner: Ubuntu ===" && \
-shellcheck symlinkit && \
-./tests/simple_test.sh && \
-echo "✅ Ubuntu runner would PASS"
+make test
 ```
 
 ---
@@ -364,24 +364,24 @@ while IFS= read -r line; do
 done < <(find . -type l)
 ```
 
-### 3. Skipping CI/CD Mock
+### 3. Not Running Tests Before Push
 
 ❌ **Wrong**:
 ```bash
-# Tests pass locally
-# Push without running CI/CD mock
-# CI fails on macOS
+# Make changes
+# Push without testing
+# CI fails
 ```
 
 ✅ **Right**:
 ```bash
-# Run CI/CD mock
-echo "=== Mock CI/CD Runner: Ubuntu ===" && \
-shellcheck symlinkit && \
-./tests/simple_test.sh && \
-echo "✅ Ubuntu runner would PASS"
+# Run shellcheck
+shellcheck symlinkit install.sh uninstall.sh tests/helpers.bash
 
-# Only push if mock passes
+# Run tests
+make test
+
+# Only push if tests pass
 ```
 
 ---

@@ -162,4 +162,4 @@ symlinkit is released under the [MIT License](https://github.com/ctrl-alt-adrian
 
 ---
 
-_This wiki is actively maintained. Last updated: October 2025 for symlinkit v2.0.0_
+_This wiki is actively maintained. Last updated: October 2025 for symlinkit v2.0.2_
